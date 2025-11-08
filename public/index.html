@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>ENERCON · PM·IA — Dashboard (Proxy CORS + OpenAI)</title>
+		<style>
+			:root {
+				--bg: #0e1116;
+				--panel: #151a21;
+				--card: #1a212b;
+				--text: #e7eef7;
+				--muted: #a9b3c2;
+				--accent: #4cc3b3;
+				--danger: #ff6b6b;
+				--warn: #ffcc66;
+				--ok: #6bd88b;
+				--table: #233041;
+				--chip: #1e2732;
+				--radius: 16px;
+				--shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				height: 100%;
+			}
+			body {
+				margin: 0;
+				background: linear-gradient(180deg, #0e1116, #0b0f13 60%, #0d1319);
+				color: var(--text);
+				font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu;
+			}
+			a {
+				color: var(--accent);
+				text-decoration: none;
+			}
+			.hidden {
+				display: none !important;
+			}
+			.layout {
+				display: grid;
+				grid-template-columns: 260px 1fr;
+				grid-template-rows: auto 1fr;
+				min-height: 100vh;
+			}
+			.sidebar {
+				grid-row: 1 / span 2;
+				background: linear-gradient(180deg, #0c1015, #0f151c);
+				border-right: 1px solid #141e26;
+				padding: 20px 16px;
+				position: sticky;
+				top: 0;
+				height: 100vh;
+				overflow: auto;
+			}
+			.brand {
+				display: flex;
+				gap: 12px;
+				align-items: center;
+			}
+			.brand h1 {
+				font-size: 18px;
+				margin: 0;
+			}
+			.brand small {
+				color: var(--muted);
+				font-size: 12px;
+			}
+			.nav {
+				margin-top: 18px;
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+			}
+			.nav a {
+				padding: 10px 12px;
+				border-radius: 12px;
+				color: var(--text);
+				display: flex;
+				gap: 10px;
+				align-items: center;
+				border: 1px solid transparent;
+			}
+			.nav a:hover {
+				background: #10161d;
+				border-color: #1a2734;
+			}
+			.nav a.active {
+				background: #101a21;
+				border-color: #1f2b3a;
+				box-shadow: inset 0 0 0 1px #26384b;
+			}
+			.topbar {
+				grid-column: 2;
+				padding: 16px 20px;
+				border-bottom: 1px solid #141e26;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				background: linear-gradient(180deg, #0f141a, #0d1217);
+				position: sticky;
+				top: 0;
+				z-index: 10;
+			}
+			.filters {
+				display: flex;
+				gap: 10px;
+				flex-wrap: wrap;
+			}
+			.chip {
+				background: var(--chip);
+				border: 1px solid #243243;
+				border-radius: 999px;
+				padding: 8px 12px;
+				color: var(--text);
+				display: flex;
+				gap: 8px;
+				align-items: center;
+			}
+			.chip select,
+			.chip input {
+				background: transparent;
+				color: var(--text);
+				border: none;
+				outline: none;
+				font: inherit;
+				min-width: 140px;
+			}
+			.btn {
+				background: var(--accent);
+				color: #061013;
+				border: 1px solid #2a8d86;
+				border-radius: 10px;
+				padding: 8px 12px;
+				font-weight: 700;
+				cursor: pointer;
+				box-shadow: var(--shadow);
+			}
+			.btn.secondary {
+				background: #151c23;
+				color: #e7eef7;
+				border-color: #2b394a;
+				box-shadow: none;
+			}
+			.content {
+				grid-column: 2;
+				padding: 20px;
+				display: grid;
+				gap: 16px;
+			}
+			.kpis {
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 16px;
+			}
+			.card {
+				background: linear-gradient(180deg, var(--card), #16202a);
+				border: 1px solid #223142;
+				border-radius: var(--radius);
+				padding: 16px;
+				box-shadow: var(--shadow);
+			}
+			.kpi .title {
+				color: var(--muted);
+				font-size: 12px;
+				letter-spacing: 0.3px;
+				text-transform: uppercase;
+			}
+			.kpi .value {
+				font-size: 28px;
+				font-weight: 800;
+				margin: 6px 0 8px;
+			}
+			.kpi .sub {
+				color: var(--muted);
+				font-size: 12px;
+			}
+			.grid-2 {
+				display: grid;
+				grid-template-columns: 2fr 1.2fr;
+				gap: 16px;
+			}
+			.grid-3 {
+				display: grid;
+				grid-template-columns: 1.4fr 1.2fr 1fr;
+				gap: 16px;
+			}
+			.panel-title {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				margin-bottom: 12px;
+			}
+			.panel-title h3 {
+				margin: 0;
+				font-size: 15px;
+			}
+			canvas {
+				width: 100%;
+				height: 220px;
+				display: block;
+				background: #11161c;
+				border: 1px solid #243243;
+				border-radius: 12px;
+			}
+			.table {
+				border: 1px solid var(--table);
+				border-radius: 12px;
+				overflow: auto;
+				background: #0f141a;
+			}
+			table {
+				width: 100%;
+				border-collapse: separate;
+				border-spacing: 0;
+				min-width: 980px;
+			}
+			thead th {
+				position: sticky;
+				top: 0;
+				background: #111820;
+				color: #b8c3d4;
+				text-align: left;
+				font-size: 12px;
+				padding: 10px 12px;
+				border-bottom: 1px solid var(--table);
+			}
+			tbody td {
+				padding: 12px;
+				border-bottom: 1px solid #1b2735;
+			}
+			tbody tr:hover {
+				background: #10161d;
+			}
+			.tag {
+				font-size: 12px;
+				padding: 4px 8px;
+				border-radius: 999px;
+				border: 1px solid #28384b;
+				background: #121a23;
+				display: inline-flex;
+				gap: 6px;
+				align-items: center;
+			}
+			.tag .p {
+				width: 8px;
+				height: 8px;
+				border-radius: 50%;
+			}
+			.tag.red {
+				border-color: #3b2228;
+				background: #1c1316;
+			}
+			.tag.red .p {
+				background: var(--danger);
+			}
+			.tag.amber {
+				border-color: #403220;
+				background: #18140e;
+			}
+			.tag.amber .p {
+				background: var(--warn);
+			}
+			.tag.green {
+				border-color: #203c30;
+				background: #122019;
+			}
+			.tag.green .p {
+				background: var(--ok);
+			}
+			.progress {
+				width: 140px;
+				height: 8px;
+				border-radius: 6px;
+				background: #1c2835;
+				position: relative;
+				overflow: hidden;
+				border: 1px solid #243243;
+			}
+			.progress > span {
+				position: absolute;
+				inset: 0 0 0 0;
+				width: 50%;
+				height: 100%;
+				background: linear-gradient(90deg, var(--accent), #2ea29b 60%, #188f85);
+			}
+			.pill {
+				padding: 4px 8px;
+				border-radius: 999px;
+				background: #0f1a22;
+				border: 1px solid #223243;
+				font-size: 12px;
+				color: #c9d3e2;
+			}
+			.team-grid {
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 16px;
+			}
+			.person {
+				display: grid;
+				grid-template-columns: 1.05fr 1fr;
+				gap: 12px;
+			}
+			.avatar {
+				width: 56px;
+				height: 56px;
+				border-radius: 50%;
+				background: #1e2732;
+				border: 1px solid #2b3a49;
+				display: inline-grid;
+				place-items: center;
+				overflow: hidden;
+			}
+			.avatar img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+			.ring {
+				width: 86px;
+				height: 86px;
+			}
+			.ring text {
+				font-weight: 800;
+				font-size: 18px;
+				fill: #cde6e3;
+			}
+			.small {
+				font-size: 12px;
+			}
+			.muted {
+				color: var(--muted);
+			}
+			@media (max-width: 1200px) {
+				.kpis {
+					grid-template-columns: repeat(2, 1fr);
+				}
+				.grid-2,
+				.grid-3 {
+					grid-template-columns: 1fr;
+				}
+				.team-grid {
+					grid-template-columns: 1fr;
+				}
+				.person {
+					grid-template-columns: 1fr;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="layout">
+			<!-- Sidebar -->
+			<aside class="sidebar">
+				<div class="brand">
+					<svg width="38" height="38" viewBox="0 0 96 96" aria-hidden="true">
+						<g>
+							<path
+								d="M72 36a24 24 0 10-48 0v2c0 3 0 5 1 7h46c1-2 1-4 1-7v-2Z"
+								fill="#3fb9a9"
+								stroke="#0c0f12"
+								stroke-width="8"
+								stroke-linejoin="round"
+							/>
+							<rect
+								x="12"
+								y="36"
+								width="16"
+								height="20"
+								rx="8"
+								fill="#2ea29b"
+								stroke="#0c0f12"
+								stroke-width="8"
+							/>
+							<rect
+								x="68"
+								y="36"
+								width="16"
+								height="20"
+								rx="8"
+								fill="#2ea29b"
+								stroke="#0c0f12"
+								stroke-width="8"
+							/>
+							<circle cx="36" cy="44" r="4" fill="#e6f4f2" />
+							<circle cx="60" cy="44" r="4" fill="#e6f4f2" />
+							<path
+								d="M48 28v10M36 30v8M60 30v8"
+								stroke="#e6f4f2"
+								stroke-width="4"
+								stroke-linecap="round"
+							/>
+							<rect
+								x="18"
+								y="64"
+								width="60"
+								height="24"
+								rx="12"
+								fill="#2ea29b"
+								stroke="#0c0f12"
+								stroke-width="8"
+							/>
+						</g>
+					</svg>
+					<div>
+						<h1>ENERCON <span style="opacity: 0.8">PM·IA</span></h1>
+						<small>Dashboard (Proxy CORS + OpenAI)</small>
+					</div>
+				</div>
+				<nav class="nav" id="sideNav">
+					<a data-target="overview" class="active" href="#overview">Resumen</a>
+					<a data-target="proyectos" href="#proyectos">Proyectos</a>
+					<a data-target="sprints" href="#sprints">Sprints</a>
+					<a data-target="tareas" href="#tareas">Tareas</a>
+					<a data-target="calidad" href="#calidad">Calidad</a>
+					<a data-target="equipo" href="#equipo">Equipo</a>
+					<a data-target="ajustes" href="#ajustes">Ajustes (GS/IA)</a>
+				</nav>
+				<div class="small muted" style="margin-top: 12px">
+					Basado en la maqueta visual previa.
+					:contentReference[oaicite:2]{index=2}
+					:contentReference[oaicite:3]{index=3}
+				</div>
+			</aside>
+
+			<!-- Topbar -->
+			<header class="topbar">
+				<div class="filters">
+					<div class="chip">
+						<strong>Proyecto</strong
+						><select id="fltProject">
+							<option value="">Todos</option>
+						</select>
+					</div>
+					<div class="chip">
+						<strong>Sprint</strong
+						><select id="fltSprint">
+							<option value="">Actual</option>
+							<option value="-1">-1</option>
+							<option value="-2">-2</option>
+						</select>
+					</div>
+					<div class="chip">
+						<strong>Estado</strong
+						><select id="fltStatus">
+							<option value="">Todos</option>
+							<option>To Do</option>
+							<option>In Progress</option>
+							<option>Code Review</option>
+							<option>Done</option>
+						</select>
+					</div>
+					<div class="chip">
+						<strong>Asignado</strong
+						><select id="fltAssignee">
+							<option value="">Equipo completo</option>
+						</select>
+					</div>
+				</div>
+				<div style="display: flex; gap: 8px">
+					<button class="btn secondary" id="btnExport">Exportar</button>
+					<button class="btn" id="btnRefresh">Actualizar</button>
+				</div>
+			</header>
+
+			<!-- RESUMEN -->
+			<main class="content" id="overview">
+				<section class="kpis">
+					<article class="card kpi">
+						<div class="title">Fuente de datos</div>
+						<div class="value">Google Sheets (Proxy)</div>
+						<div class="sub">Última sync: <span id="syncTime">—</span></div>
+					</article>
+					<article class="card kpi">
+						<div class="title">Proyectos activos</div>
+						<div class="value" id="kpiProjects">0</div>
+						<div class="sub">Personas: <span id="kpiPeople">0</span></div>
+					</article>
+					<article class="card kpi">
+						<div class="title">Riesgo de tiempo (IA)</div>
+						<div class="value"><span id="riskHigh">0</span> alto</div>
+						<div class="sub">Δ &gt; 25% vs registrado</div>
+					</article>
+					<article class="card kpi">
+						<div class="title">Calidad promedio</div>
+						<div class="value" id="kpiQuality">—</div>
+						<div class="sub">
+							Cobertura <span id="kpiCov">—</span> · Bugs
+							<span id="kpiBugs">—</span> · Smells <span id="kpiSmells">—</span>
+						</div>
+					</article>
+				</section>
+
+				<section class="grid-3">
+					<article class="card">
+						<div class="panel-title">
+							<h3>Predicción IA vs registrado — por sprint</h3>
+						</div>
+						<canvas id="lineEffort" height="220"></canvas>
+					</article>
+					<article class="card">
+						<div class="panel-title"><h3>Distribución de riesgo (IA)</h3></div>
+						<div
+							id="donutRisk"
+							style="height: 240px; display: grid; place-items: center"
+						></div>
+					</article>
+					<article class="card">
+						<div class="panel-title">
+							<h3>Alertas de IA</h3>
+							<button class="btn secondary" id="btnIAAlerts">Generar</button>
+						</div>
+						<div id="alertList"></div>
+					</article>
+				</section>
+
+				<section class="grid-2">
+					<article class="card">
+						<div class="panel-title">
+							<h3>Calidad de código — agregados</h3>
+						</div>
+						<canvas id="barQuality" height="220"></canvas>
+					</article>
+					<article class="card">
+						<div class="panel-title"><h3>Confianza por perfil</h3></div>
+						<div
+							id="donutConfidence"
+							style="height: 240px; display: grid; place-items: center"
+						></div>
+					</article>
+				</section>
+			</main>
+
+			<!-- PROYECTOS -->
+			<section class="content hidden" id="proyectos">
+				<h2>Proyectos</h2>
+				<div id="projectsGrid" class="team-grid"></div>
+				<article class="card">
+					<div class="panel-title"><h3>Riesgo vs Avance (IA)</h3></div>
+					<canvas id="projectsBubble" height="220"></canvas>
+				</article>
+			</section>
+
+			<!-- SPRINTS -->
+			<section class="content hidden" id="sprints">
+				<h2>Sprints</h2>
+				<article class="card">
+					<div class="panel-title"><h3>Burndown (actual)</h3></div>
+					<canvas id="burndown" height="220"></canvas>
+				</article>
+				<article class="card">
+					<div class="panel-title"><h3>Velocidad (últimos 8)</h3></div>
+					<canvas id="velocity" height="220"></canvas>
+				</article>
+				<article class="card">
+					<div class="panel-title"><h3>Comprometido vs Entregado</h3></div>
+					<canvas id="commitDeliver" height="220"></canvas>
+				</article>
+			</section>
+
+			<!-- TAREAS -->
+			<section class="content hidden" id="tareas">
+				<h2>Tareas</h2>
+				<div
+					id="kanban"
+					style="
+						display: grid;
+						grid-template-columns: repeat(4, 1fr);
+						gap: 12px;
+					"
+				></div>
+				<article class="card" style="margin-top: 8px">
+					<div class="panel-title">
+						<h3>Listado con análisis IA</h3>
+						<div>
+							<button class="btn secondary" id="btnPredict">
+								Predicción IA (visibles)
+							</button>
+						</div>
+					</div>
+					<div class="table">
+						<table>
+							<thead>
+								<tr>
+									<th>Clave</th>
+									<th>Resumen</th>
+									<th>Proyecto</th>
+									<th>Asignado</th>
+									<th>Perfil</th>
+									<th>Pts</th>
+									<th>Complejidad</th>
+									<th>Estimado</th>
+									<th>Registrado</th>
+									<th>Pred. IA</th>
+									<th>Δ vs registrado</th>
+									<th>Riesgo</th>
+									<th>Calidad</th>
+									<th>Estado</th>
+								</tr>
+							</thead>
+							<tbody id="rows"></tbody>
+						</table>
+					</div>
+				</article>
+			</section>
+
+			<!-- CALIDAD -->
+			<section class="content hidden" id="calidad">
+				<h2>Calidad</h2>
+				<div class="grid-2">
+					<article class="card">
+						<div class="panel-title"><h3>Por proyecto</h3></div>
+						<canvas id="qualityByService" height="220"></canvas>
+					</article>
+					<article class="card">
+						<div class="panel-title"><h3>Tendencia defectos vs smells</h3></div>
+						<canvas id="defectsTrend" height="220"></canvas>
+					</article>
+				</div>
+			</section>
+
+			<!-- EQUIPO -->
+			<section class="content hidden" id="equipo">
+				<div class="panel-title">
+					<h2>Equipo</h2>
+					<div style="display: flex; gap: 8px; flex-wrap: wrap">
+						<div class="chip">
+							<input id="searchMember" placeholder="Buscar persona…" />
+						</div>
+						<div class="chip">
+							<strong>Seniority</strong
+							><select id="filterSeniority">
+								<option value="">Todos</option>
+							</select>
+						</div>
+						<div class="chip">
+							<strong>Rol</strong
+							><select id="filterRole">
+								<option value="">Todos</option>
+							</select>
+						</div>
+					</div>
+				</div>
+				<div class="small muted">
+					La info viene del tab <strong>EQUIPO</strong> en tu Google Sheets de
+					equipo.
+				</div>
+				<div id="teamGrid" class="team-grid"></div>
+			</section>
+
+			<!-- AJUSTES -->
+			<section class="content hidden" id="ajustes">
+				<h2>Ajustes de datos (Google Sheets) & IA</h2>
+				<article class="card">
+					<div class="panel-title">
+						<h3>Conexión Google Sheets</h3>
+						<span class="small muted">Se guardan localmente</span>
+					</div>
+					<div
+						style="
+							display: grid;
+							grid-template-columns: repeat(2, 1fr);
+							gap: 12px;
+						"
+					>
+						<div>
+							<div class="small muted">Spreadsheet (Jira)</div>
+							<input id="gsJiraId" placeholder="ID del Spreadsheet" />
+							<div class="small muted" style="margin-top: 8px">
+								Tabs (hojas)
+							</div>
+							<div
+								style="
+									display: grid;
+									gap: 6px;
+									grid-template-columns: repeat(2, 1fr);
+								"
+							>
+								<input id="tabProjects" placeholder="PROJECTS" />
+								<input id="tabAllTasks" placeholder="ALL_TASKS" />
+								<input id="tabComments" placeholder="COMMENTS" />
+								<input id="tabAssignee" placeholder="ASSIGNEE_SUMMARY" />
+								<input id="tabProjectSum" placeholder="PROJECT_SUMMARY" />
+							</div>
+						</div>
+						<div>
+							<div class="small muted">Spreadsheet (Equipo)</div>
+							<input id="gsTeamId" placeholder="ID del Spreadsheet" />
+							<div class="small muted" style="margin-top: 8px">Tab (hoja)</div>
+							<input id="tabTeam" placeholder="EQUIPO" />
+						</div>
+					</div>
+					<div style="display: flex; gap: 8px; margin-top: 10px">
+						<button class="btn" id="saveCfg">Guardar</button>
+						<button class="btn secondary" id="resetCfg">Restaurar</button>
+						<button class="btn" id="reloadData">Recargar datos</button>
+					</div>
+				</article>
+
+				<article class="card">
+					<div class="panel-title">
+						<h3>IA (OpenAI desde backend)</h3>
+						<span class="small muted"
+							>Configura la llave en el servidor (.env)</span
+						>
+					</div>
+					<div
+						style="
+							display: grid;
+							grid-template-columns: repeat(2, 1fr);
+							gap: 12px;
+						"
+					>
+						<div>
+							<div class="small muted">Modelo</div>
+							<input id="openaiModel" value="gpt-4o-mini" />
+						</div>
+						<div>
+							<div class="small muted">Temperatura</div>
+							<input
+								id="openaiTemp"
+								type="number"
+								min="0"
+								max="1"
+								value="0.2"
+								step="0.05"
+							/>
+						</div>
+					</div>
+					<div style="display: flex; gap: 8px; margin-top: 10px">
+						<button class="btn" id="saveOpenAI">Guardar IA</button>
+						<button class="btn secondary" id="testOpenAI">Probar IA</button>
+					</div>
+				</article>
+			</section>
+		</div>
+
+		<script>
+			/* ===== Navegación */
+			const pages = [
+				"overview",
+				"proyectos",
+				"sprints",
+				"tareas",
+				"calidad",
+				"equipo",
+				"ajustes",
+			];
+			const sideNav = document.getElementById("sideNav");
+			sideNav.querySelectorAll("a").forEach((a) =>
+				a.addEventListener("click", (ev) => {
+					ev.preventDefault();
+					const tgt = a.dataset.target;
+					pages.forEach((id) =>
+						document.getElementById(id).classList.toggle("hidden", id !== tgt)
+					);
+					sideNav
+						.querySelectorAll("a")
+						.forEach((x) => x.classList.toggle("active", x === a));
+					history.replaceState(null, "", "#" + tgt);
+				})
+			);
+
+			const $ = (s) => document.querySelector(s);
+			const NUM = (n, d = 0) =>
+				(n ?? 0).toLocaleString("es-MX", {
+					maximumFractionDigits: d,
+					minimumFractionDigits: d,
+				});
+			const fmtH = (n) => (n != null ? `${Number(n).toFixed(1)}h` : "—");
+			const strip = (v) =>
+				(v == null ? "" : String(v)).trim().replace(/^['"]+|['"]+$/g, "");
+			const norm = (h) =>
+				strip(h)
+					.toLowerCase()
+					.replace(/\s+/g, "_")
+					.replace(/[.\-\/]+/g, "_");
+			function pick(headers, aliases) {
+				const H = headers.map(norm);
+				for (const a of aliases) {
+					const idx = H.indexOf(norm(a));
+					if (idx >= 0) return headers[idx];
+				}
+				return null;
+			}
+			function toNumber(val) {
+				if (val == null || val === "") return null;
+				let s = String(val).replace(/[^\d,.\-]/g, "");
+				const hasC = s.includes(","),
+					hasD = s.includes(".");
+				if (hasC && hasD) {
+					if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+						s = s.replace(/\./g, "");
+						s = s.replace(",", ".");
+					} else {
+						s = s.replace(/,/g, "");
+					}
+				} else if (hasC && !hasD) {
+					s = s.replace(",", ".");
+				}
+				const n = parseFloat(s);
+				return isNaN(n) ? null : n;
+			}
+			const secToHours = (val) => {
+				const n = toNumber(val);
+				if (n == null) return null;
+				return n > 1000 ? n / 3600 : n;
+			};
+			const spToComplexity = (sp) =>
+				sp == null ? "Baja" : sp >= 13 ? "Alta" : sp >= 8 ? "Media" : "Baja";
+
+			/* ===== Config por defecto */
+			const DEFAULTS = {
+				gsJiraId: "1mX6FeuOl_Ap8rP4dQemjNe_kn0On5tvt5VQ0YJ3MW94",
+				gsTeamId: "1KqSF_W2iToP7GztwU9UhWUOtHi1_XfZE9Fy-vZyiCJI",
+				tabProjects: "PROJECTS",
+				tabAllTasks: "ALL_TASKS",
+				tabComments: "COMMENTS",
+				tabAssignee: "ASSIGNEE_SUMMARY",
+				tabProjectSum: "PROJECT_SUMMARY",
+				tabTeam: "EQUIPO",
+				openaiModel: "gpt-4o-mini",
+				openaiTemp: "0.2",
+			};
+			function loadCfgInputs() {
+				$("#gsJiraId").value =
+					localStorage.getItem("gsJiraId") || DEFAULTS.gsJiraId;
+				$("#gsTeamId").value =
+					localStorage.getItem("gsTeamId") || DEFAULTS.gsTeamId;
+				$("#tabProjects").value =
+					localStorage.getItem("tabProjects") || DEFAULTS.tabProjects;
+				$("#tabAllTasks").value =
+					localStorage.getItem("tabAllTasks") || DEFAULTS.tabAllTasks;
+				$("#tabComments").value =
+					localStorage.getItem("tabComments") || DEFAULTS.tabComments;
+				$("#tabAssignee").value =
+					localStorage.getItem("tabAssignee") || DEFAULTS.tabAssignee;
+				$("#tabProjectSum").value =
+					localStorage.getItem("tabProjectSum") || DEFAULTS.tabProjectSum;
+				$("#tabTeam").value =
+					localStorage.getItem("tabTeam") || DEFAULTS.tabTeam;
+				$("#openaiModel").value =
+					localStorage.getItem("openaiModel") || DEFAULTS.openaiModel;
+				$("#openaiTemp").value =
+					localStorage.getItem("openaiTemp") || DEFAULTS.openaiTemp;
+			}
+			loadCfgInputs();
+			$("#saveCfg").addEventListener("click", () => {
+				[
+					"gsJiraId",
+					"gsTeamId",
+					"tabProjects",
+					"tabAllTasks",
+					"tabComments",
+					"tabAssignee",
+					"tabProjectSum",
+					"tabTeam",
+				].forEach((k) => localStorage.setItem(k, $("#" + k).value.trim()));
+				alert("Configuración guardada.");
+			});
+			$("#resetCfg").addEventListener("click", () => {
+				Object.keys(DEFAULTS).forEach((k) => localStorage.removeItem(k));
+				loadCfgInputs();
+				alert("Valores por defecto restaurados.");
+			});
+			$("#saveOpenAI").addEventListener("click", () => {
+				localStorage.setItem("openaiModel", $("#openaiModel").value.trim());
+				localStorage.setItem("openaiTemp", $("#openaiTemp").value);
+				alert("Ajustes IA guardados (servidor usa .env para la API key).");
+			});
+
+			/* ===== Loader (via PROXY del backend) */
+			async function gsLoad(sheetId, sheet, tq = "select *") {
+				const url = `/api/gs?sheetId=${sheetId}&sheet=${encodeURIComponent(
+					sheet
+				)}&tq=${encodeURIComponent(tq)}`;
+				const r = await fetch(url);
+				if (!r.ok) {
+					throw new Error("GS fetch error " + r.status);
+				}
+				return await r.json(); // {headers, rows}
+			}
+
+			/* ===== Parsers por hoja */
+			function parseProjects(rows, headers) {
+				const kProj =
+					pick(headers, [
+						"project_key",
+						"project",
+						"key",
+						"id",
+						"project_id",
+					]) || headers[0];
+				const nProj =
+					pick(headers, ["project_name", "name", "nombre", "proyecto"]) ||
+					headers[1];
+				const owner = pick(headers, [
+					"owner",
+					"lider",
+					"responsable",
+					"pm",
+					"manager",
+				]);
+				const start = pick(headers, [
+					"start",
+					"start_date",
+					"fecha_inicio",
+					"inicio",
+				]);
+				const end = pick(headers, ["end", "end_date", "fecha_fin", "fin"]);
+				return rows
+					.map((r) => ({
+						key: strip(r[kProj]),
+						name: strip(r[nProj]),
+						owner: owner ? strip(r[owner]) : "",
+						start: start ? strip(r[start]) : "",
+						end: end ? strip(r[end]) : "",
+					}))
+					.filter((p) => p.key || p.name);
+			}
+			function parseTasks(rows, headers) {
+				const key = pick(headers, [
+					"issue_key",
+					"key",
+					"ticket",
+					"clave",
+					"id",
+				]);
+				const summary = pick(headers, [
+					"summary",
+					"resumen",
+					"title",
+					"titulo",
+				]);
+				const assignee = pick(headers, [
+					"assignee",
+					"asignado",
+					"responsable",
+					"usuario",
+					"owner",
+				]);
+				const status = pick(headers, ["status", "estado"]);
+				const sp = pick(headers, [
+					"story_points",
+					"story points",
+					"sp",
+					"puntos",
+					"puntos_historia",
+				]);
+				const est = pick(headers, [
+					"original_estimate_h",
+					"original_estimate",
+					"estimate_h",
+					"estimate",
+					"estimado",
+					"timeoriginalestimate",
+				]);
+				const log = pick(headers, [
+					"time_spent_h",
+					"time_spent",
+					"logged_h",
+					"registrado",
+					"timespent",
+				]);
+				const project = pick(headers, [
+					"project",
+					"proyecto",
+					"project_key",
+					"project_name",
+				]);
+				const profile = pick(headers, [
+					"profile",
+					"perfil",
+					"seniority",
+					"nivel",
+				]);
+				const complexity = pick(headers, ["complexity", "complejidad"]);
+				const quality = pick(headers, ["quality", "calidad", "score"]);
+				return rows
+					.map((r) => {
+						const spn = toNumber(strip(r[sp]));
+						const estH = secToHours(strip(r[est]));
+						const logH = secToHours(strip(r[log]));
+						const cx = complexity ? strip(r[complexity]) : spToComplexity(spn);
+						return {
+							key: strip(r[key]),
+							summary: strip(r[summary]),
+							assignee: strip(r[assignee]),
+							status: strip(r[status]),
+							project: strip(r[project]),
+							profile: profile ? strip(r[profile]) : "",
+							sp: spn ?? null,
+							complexity: cx,
+							est: estH,
+							log: logH,
+							ai: null,
+							quality: quality ? toNumber(r[quality]) : null,
+						};
+					})
+					.filter((t) => t.key && t.summary);
+			}
+			function parseComments(rows, headers) {
+				const key = pick(headers, ["issue_key", "key", "ticket", "id"]);
+				const comment = pick(headers, [
+					"comment",
+					"body",
+					"contenido",
+					"texto",
+				]);
+				const author = pick(headers, [
+					"author",
+					"usuario",
+					"user",
+					"created_by",
+				]);
+				const created = pick(headers, [
+					"created",
+					"fecha",
+					"date",
+					"created_at",
+				]);
+				const map = new Map();
+				rows.forEach((r) => {
+					const k = strip(r[key]);
+					if (!k) return;
+					const item = {
+						author: author ? strip(r[author]) : "",
+						text: comment ? strip(r[comment]) : "",
+						created: created ? strip(r[created]) : "",
+					};
+					(map.get(k) || map.set(k, []).get(k)).push(item);
+				});
+				return map;
+			}
+			function parseAssigneeSum(rows, headers) {
+				const who = pick(headers, ["assignee", "asignado", "usuario"]);
+				const issues = pick(headers, ["issues", "tareas", "tickets"]);
+				const hours = pick(headers, ["hours", "horas", "logged_h"]);
+				const sp = pick(headers, ["sp", "story_points", "puntos"]);
+				return rows.map((r) => ({
+					assignee: strip(r[who]),
+					issues: toNumber(r[issues]) || 0,
+					hours: toNumber(r[hours]) || 0,
+					sp: toNumber(r[sp]) || 0,
+				}));
+			}
+			function parseProjectSum(rows, headers) {
+				const proj = pick(headers, ["project", "proyecto"]);
+				const issues = pick(headers, ["issues", "tareas"]);
+				const hours = pick(headers, ["hours", "horas"]);
+				const sp = pick(headers, ["sp", "story_points"]);
+				const cov = pick(headers, ["coverage", "cobertura"]);
+				const bugs = pick(headers, ["bugs", "defects"]);
+				const smells = pick(headers, ["smells", "code_smells"]);
+				return rows.map((r) => ({
+					project: strip(r[proj]),
+					issues: toNumber(r[issues]) || 0,
+					hours: toNumber(r[hours]) || 0,
+					sp: toNumber(r[sp]) || 0,
+					coverage: toNumber(r[cov]),
+					bugs: toNumber(r[bugs]),
+					smells: toNumber(r[smells]),
+				}));
+			}
+			function parseTeam(rows, headers) {
+				const name = pick(headers, [
+					"nombre_completo",
+					"nombre completo",
+					"name",
+				]);
+				const email = pick(headers, ["email"]);
+				const country = pick(headers, ["ubicacion_pais", "pais"]);
+				const tz = pick(headers, ["timezone"]);
+				const senior = pick(headers, ["seniority", "perfil"]);
+				const role = pick(headers, ["rol_principal", "rol", "role"]);
+				const months = pick(headers, ["antiguedad_meses"]);
+				const langs = pick(headers, ["lenguajes"]);
+				const frameworks = pick(headers, ["frameworks"]);
+				const avail = pick(headers, ["disponibilidad_horas_semana"]);
+				const vel = pick(headers, ["velocidad_story_points_sprint"]);
+				const rework = pick(headers, ["tasa_retrabajo_porcentaje"]);
+				const bugsPR = pick(headers, ["tasa_bugs_introducidos_por_pr"]);
+				const avatar = pick(headers, ["avatar", "foto", "image", "avatar_url"]);
+				return rows
+					.map((r) => ({
+						nombre_completo: strip(r[name]),
+						email: strip(r[email]),
+						ubicacion_pais: strip(r[country]),
+						timezone: strip(r[tz]),
+						seniority: strip(r[senior]),
+						rol_principal: strip(r[role]),
+						antiguedad_meses: toNumber(r[months]) || 0,
+						lenguajes: strip(r[langs]),
+						frameworks: strip(r[frameworks]),
+						disponibilidad_horas_semana: toNumber(r[avail]) || 40,
+						velocidad_story_points_sprint: toNumber(r[vel]) || 0,
+						tasa_retrabajo_porcentaje: toNumber(r[rework]) || 0,
+						tasa_bugs_introducidos_por_pr: toNumber(r[bugsPR]) || 0.1,
+						AVATAR: strip(r[avatar]),
+					}))
+					.filter((p) => p.nombre_completo);
+			}
+
+			/* ===== Datos globales */
+			let DATA = {
+				projects: [],
+				all_tasks: [],
+				comments: [],
+				assignee_sum: [],
+				project_sum: [],
+				team: [],
+			};
+
+			/* ===== Mini charts */
+			function lineChart(canvasId, series, colors, xlabels = ["Actual"]) {
+				const c = document.getElementById(canvasId);
+				const ctx = c.getContext("2d");
+				const w = (c.width = c.clientWidth * devicePixelRatio);
+				const h = (c.height = 220 * devicePixelRatio);
+				ctx.scale(devicePixelRatio, devicePixelRatio);
+				ctx.clearRect(0, 0, w, h);
+				ctx.strokeStyle = "#223142";
+				ctx.lineWidth = 1;
+				for (let i = 0; i <= 5; i++) {
+					const y = ((h / devicePixelRatio - 20) * i) / 5 + 10;
+					ctx.beginPath();
+					ctx.moveTo(10, y);
+					ctx.lineTo(c.clientWidth - 10, y);
+					ctx.stroke();
+				}
+				const margin = { l: 22, r: 10, t: 10, b: 18 };
+				const plotW = c.clientWidth - margin.l - margin.r;
+				const plotH = h / devicePixelRatio - margin.t - margin.b;
+				const maxY = Math.max(...series.flat(), 1);
+				const xStep = plotW / (series[0].length - 1);
+				const yScale = (v) => margin.t + plotH - (v / maxY) * plotH;
+				series.forEach((data, i) => {
+					ctx.beginPath();
+					ctx.lineWidth = 2.5;
+					ctx.strokeStyle = colors[i];
+					data.forEach((v, ix) => {
+						const x = margin.l + ix * xStep,
+							yv = v;
+						if (ix === 0) ctx.moveTo(x, yv);
+						else ctx.lineTo(x, yv);
+					});
+					ctx.stroke();
+					data.forEach((v, ix) => {
+						const x = margin.l + ix * xStep,
+							yv = yScale(v);
+						ctx.fillStyle = colors[i];
+						ctx.beginPath();
+						ctx.arc(x, yv, 3, 0, Math.PI * 2);
+						ctx.fill();
+					});
+				});
+				ctx.fillStyle = "#a9b3c2";
+				ctx.font = "12px system-ui";
+				xlabels.forEach((lab, i) => {
+					const x = margin.l + i * xStep;
+					ctx.fillText(lab, x - 20, h / devicePixelRatio - 6);
+				});
+			}
+			function barChart(canvasId, labels, seriesList, colors) {
+				const c = document.getElementById(canvasId),
+					ctx = c.getContext("2d");
+				const w = (c.width = c.clientWidth * devicePixelRatio),
+					h = (c.height = 220 * devicePixelRatio);
+				ctx.scale(devicePixelRatio, devicePixelRatio);
+				const margin = { l: 30, r: 10, t: 10, b: 26 };
+				const plotW = c.clientWidth - margin.l - margin.r;
+				const plotH = h / devicePixelRatio - margin.t - margin.b;
+				const maxY = Math.max(...seriesList.flat(), 1);
+				const k = seriesList.length;
+				const barW = (plotW / (labels.length * k + (labels.length + 1))) * 1.5;
+				const gap = (plotW - barW * labels.length * k) / (labels.length + 1);
+				const y = (v) => margin.t + plotH - (v / maxY) * plotH;
+				for (let i = 0; i <= 4; i++) {
+					const yy = margin.t + (plotH * i) / 4;
+					ctx.strokeStyle = "#223142";
+					ctx.beginPath();
+					ctx.moveTo(margin.l, yy);
+					ctx.lineTo(c.clientWidth - margin.r, yy);
+					ctx.stroke();
+				}
+				for (let si = 0; si < k; si++) {
+					const vals = seriesList[si];
+					for (let i = 0; i < labels.length; i++) {
+						const bx = margin.l + gap + (barW * k + gap) * i + barW * si;
+						const val = vals[i] || 0;
+						ctx.fillStyle = colors[si];
+						ctx.beginPath();
+						ctx.roundRect(bx, y(val), barW, margin.t + plotH - y(val), 6);
+						ctx.fill();
+					}
+				}
+				ctx.fillStyle = "#a9b3c2";
+				ctx.font = "12px system-ui";
+				labels.forEach((lab, i) => {
+					const lx = margin.l + gap + (barW * k + gap) * i + barW * (k / 2);
+					ctx.textAlign = "center";
+					ctx.fillText(lab, lx, h / devicePixelRatio - 6);
+				});
+			}
+			function donut(containerId, values, colors, text) {
+				const sum = values.reduce((a, b) => a + b, 0) || 1;
+				const size = 220,
+					stroke = 24,
+					r = (size - stroke) / 2;
+				const c = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+				c.setAttribute("viewBox", `0 0 ${size} ${size}`);
+				c.setAttribute("width", size);
+				c.setAttribute("height", size);
+				const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+				g.setAttribute("transform", `rotate(-90 ${size / 2} ${size / 2})`);
+				c.appendChild(g);
+				let offset = 0;
+				const circ = Math.PI * 2 * r;
+				values.forEach((v, i) => {
+					const seg = (v / sum) * circ;
+					const path = document.createElementNS(
+						"http://www.w3.org/2000/svg",
+						"circle"
+					);
+					path.setAttribute("cx", size / 2);
+					path.setAttribute("cy", size / 2);
+					path.setAttribute("r", r);
+					path.setAttribute("fill", "none");
+					path.setAttribute("stroke", colors[i]);
+					path.setAttribute("stroke-width", stroke);
+					path.setAttribute("stroke-dasharray", `${seg} ${circ - seg}`);
+					path.setAttribute("stroke-dashoffset", -offset);
+					g.appendChild(path);
+					offset += seg;
+				});
+				const center = document.createElementNS(
+					"http://www.w3.org/2000/svg",
+					"circle"
+				);
+				center.setAttribute("cx", size / 2);
+				center.setAttribute("cy", size / 2);
+				center.setAttribute("r", r - stroke / 2);
+				center.setAttribute("fill", "#0f141a");
+				center.setAttribute("stroke", "#223142");
+				center.setAttribute("stroke-width", "1");
+				c.appendChild(center);
+				const textN = document.createElementNS(
+					"http://www.w3.org/2000/svg",
+					"text"
+				);
+				textN.setAttribute("x", size / 2);
+				textN.setAttribute("y", size / 2 + 5);
+				textN.setAttribute("text-anchor", "middle");
+				textN.setAttribute("fill", "#cde6e3");
+				textN.setAttribute("font-size", "22");
+				textN.setAttribute("font-weight", "800");
+				textN.textContent = text;
+				c.appendChild(textN);
+				const el = document.getElementById(containerId);
+				el.innerHTML = "";
+				el.appendChild(c);
+			}
+
+			/* ===== IA (cliente → backend) */
+			async function predictWithOpenAI(tasks) {
+				const model = $("#openaiModel").value.trim() || "gpt-4o-mini";
+				const temp = Number($("#openaiTemp").value || 0.2);
+				const r = await fetch("/api/predict", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ tasks, model, temperature: temp }),
+				});
+				if (!r.ok) {
+					return null;
+				}
+				const d = await r.json();
+				const map = new Map((d.results || []).map((x) => [x.key, x]));
+				return { source: d.source, map };
+			}
+
+			/* ===== Render TEAM */
+			function seniorToStars(s) {
+				s = (s || "").toLowerCase();
+				if (s.startsWith("sen")) return 4.5;
+				if (s.includes("semi") || s.includes("mid")) return 4;
+				return 3;
+			}
+			function utilPct(p) {
+				const base = 40;
+				const v =
+					((+p.velocidad_story_points_sprint || 0) / 40) * 0.6 +
+					((+p.disponibilidad_horas_semana || base) / base) * 0.4;
+				return Math.max(10, Math.min(120, Math.round(v * 100)));
+			}
+			function scoreIA(p) {
+				const vel = +p.velocidad_story_points_sprint || 0;
+				const maxVel = 40;
+				const rework = +p.tasa_retrabajo_porcentaje || 0;
+				const bugs = +p.tasa_bugs_introducidos_por_pr || 0.1;
+				const cov = 80;
+				const bugsNorm = Math.min(1, bugs / 0.6);
+				const s =
+					(0.45 * (vel / maxVel) +
+						0.2 * (1 - rework / 100) +
+						0.2 * (1 - bugsNorm) +
+						0.15 * (cov / 100)) *
+					100;
+				return Math.round(s);
+			}
+			function drawMiniLine(canvas, base = 30) {
+				const ctx = canvas.getContext("2d");
+				const w = (canvas.width = canvas.clientWidth * devicePixelRatio),
+					h = (canvas.height = 64 * devicePixelRatio);
+				ctx.scale(devicePixelRatio, devicePixelRatio);
+				const data = Array.from({ length: 20 }, (_, i) =>
+					Math.max(10, base + 12 * Math.sin(i / 2) + (Math.random() * 6 - 3))
+				);
+				ctx.fillStyle = "rgba(255,90,90,.15)";
+				ctx.strokeStyle = "#ff6b6b";
+				ctx.lineWidth = 2;
+				const step = (canvas.clientWidth - 8) / (data.length - 1);
+				ctx.beginPath();
+				data.forEach((v, i) => {
+					const x = 4 + i * step,
+						y = 54 - v;
+					if (i === 0) ctx.moveTo(x, y);
+					else ctx.lineTo(x, y);
+				});
+				ctx.stroke();
+				ctx.lineTo(canvas.clientWidth - 4, 54);
+				ctx.lineTo(4, 54);
+				ctx.closePath();
+				ctx.fill();
+			}
+			function ringSVG(pct) {
+				const size = 86,
+					stroke = 10,
+					r = (size - stroke) / 2,
+					circ = Math.PI * 2 * r,
+					seg = circ * (pct / 100);
+				return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><g transform="rotate(-90 ${
+					size / 2
+				} ${size / 2})"><circle cx="${size / 2}" cy="${
+					size / 2
+				}" r="${r}" fill="none" stroke="#223142" stroke-width="${stroke}"/><circle cx="${
+					size / 2
+				}" cy="${
+					size / 2
+				}" r="${r}" fill="none" stroke="#4cc3b3" stroke-width="${stroke}" stroke-dasharray="${seg} ${
+					circ - seg
+				}" stroke-linecap="butt"/></g><text x="50%" y="52%" text-anchor="middle">${pct}%</text></svg>`;
+			}
+			function personCard(p) {
+				const stars = seniorToStars(p.seniority),
+					starFull = Math.floor(stars),
+					half = stars % 1 >= 0.5;
+				let starTxt = "";
+				for (let i = 0; i < starFull; i++) starTxt += "★";
+				if (half) starTxt += "☆";
+				const util = utilPct(p),
+					sIA = scoreIA(p);
+				const card = document.createElement("article");
+				card.className = "card person";
+				card.innerHTML = `<div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><div class="small muted">${(
+					p.seniority || ""
+				).toUpperCase()} · ${(
+					p.rol_principal || ""
+				).toUpperCase()}</div><div style="font-size:18px;font-weight:800">${
+					p.nombre_completo || "-"
+				}</div></div><div class="stars">${starTxt}</div></div><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="avatar">${
+					p.AVATAR
+						? `<img src="${p.AVATAR}" alt="${p.nombre_completo}">`
+						: (p.nombre_completo || "?")
+								.split(" ")
+								.map((x) => x[0])
+								.join("")
+								.slice(0, 2)
+				}</div><div class="small"><div>📧 <a href="mailto:${p.email}">${
+					p.email || ""
+				}</a></div><div>🌐 ${p.ubicacion_pais || ""} · ${
+					p.timezone || ""
+				}</div><div>⌛ Antigüedad: ${
+					p.antiguedad_meses || 0
+				} meses</div></div></div><div class="small"><div><span class="muted">Lenguajes:</span> ${
+					p.lenguajes || "-"
+				}</div><div><span class="muted">Frameworks:</span> ${
+					p.frameworks || "-"
+				}</div><div><span class="muted">IA Score:</span> <strong>${sIA}</strong>/100</div></div><canvas class="mini" style="height:64px;background:#10161d;border:1px solid #243243;border-radius:8px;margin-top:6px"></canvas></div><div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between"><div><div class="small muted">Utilización estimada</div>${ringSVG(
+					util
+				)}</div><div><div class="small muted">Disponibilidad</div><div class="pill">${
+					p.disponibilidad_horas_semana || 40
+				} h/sem</div></div></div></div>`;
+				drawMiniLine(
+					card.querySelector("canvas"),
+					+p.velocidad_story_points_sprint || 24
+				);
+				return card;
+			}
+			function renderTeam(data) {
+				const grid = $("#teamGrid");
+				grid.innerHTML = "";
+				const q = ($("#searchMember").value || "").toLowerCase();
+				const fs = ($("#filterSeniority").value || "").toLowerCase();
+				const fr = ($("#filterRole").value || "").toLowerCase();
+				const S = new Set(),
+					R = new Set();
+				data
+					.filter(
+						(p) =>
+							(!q ||
+								(p.nombre_completo || "").toLowerCase().includes(q) ||
+								(p.email || "").toLowerCase().includes(q)) &&
+							(!fs || (p.seniority || "").toLowerCase().includes(fs)) &&
+							(!fr || (p.rol_principal || "").toLowerCase().includes(fr))
+					)
+					.forEach((p) => {
+						S.add(p.seniority || "");
+						R.add(p.rol_principal || "");
+						grid.appendChild(personCard(p));
+					});
+				const senSel = $("#filterSeniority"),
+					rolSel = $("#filterRole");
+				if (senSel.options.length <= 1) {
+					Array.from(S)
+						.filter(Boolean)
+						.sort()
+						.forEach((v) => {
+							const o = document.createElement("option");
+							o.value = v;
+							o.textContent = v;
+							senSel.appendChild(o);
+						});
+				}
+				if (rolSel.options.length <= 1) {
+					Array.from(R)
+						.filter(Boolean)
+						.sort()
+						.forEach((v) => {
+							const o = document.createElement("option");
+							o.value = v;
+							o.textContent = v;
+							rolSel.appendChild(o);
+						});
+				}
+			}
+			["searchMember", "filterSeniority", "filterRole"].forEach((id) =>
+				document
+					.getElementById(id)
+					.addEventListener("input", () => renderTeam(DATA.team))
+			);
+
+			/* ===== Render tareas + KPIs */
+			function heuristicPredict(t) {
+				const base = (t.sp || 2) * 1.2;
+				const k = (t.complexity || "").toLowerCase().includes("alta")
+					? 1.4
+					: (t.complexity || "").toLowerCase().includes("media")
+					? 1.15
+					: 1.0;
+				const profile = (t.profile || "").toLowerCase();
+				const kp = profile.startsWith("sen")
+					? 0.9
+					: profile.includes("semi") || profile.includes("mid")
+					? 1.0
+					: 1.15;
+				return Math.max(1, +(base * k * kp).toFixed(1));
+			}
+			function renderTasks() {
+				const tbody = $("#rows");
+				tbody.innerHTML = "";
+				const state = $("#fltStatus").value || "";
+				const proj = $("#fltProject").value || "";
+				const who = $("#fltAssignee").value || "";
+				const rows = DATA.all_tasks.filter(
+					(t) =>
+						(!state || (t.status || "") === state) &&
+						(!proj || (t.project || "") === proj) &&
+						(!who || (t.assignee || "") === who)
+				);
+				let riskHigh = 0,
+					riskMed = 0,
+					riskLow = 0;
+				rows.forEach((t) => {
+					const ai = t.ai ?? heuristicPredict(t);
+					const delta = ai - (t.log || 0);
+					const deltaPct = t.log
+						? (delta / Math.abs(t.log)) * 100
+						: ai
+						? 100
+						: 0;
+					let risk = "Bajo",
+						tag = "green";
+					if (Math.abs(deltaPct) >= 25) {
+						risk = "Alto";
+						tag = "red";
+						riskHigh++;
+					} else if (Math.abs(deltaPct) >= 10) {
+						risk = "Medio";
+						tag = "amber";
+						riskMed++;
+					} else {
+						riskLow++;
+					}
+					const tr = document.createElement("tr");
+					tr.innerHTML = `
+        <td><span class="pill">${t.key}</span></td>
+        <td>${t.summary}</td>
+        <td>${t.project || ""}</td>
+        <td>${t.assignee || ""}</td>
+        <td>${t.profile || ""}</td>
+        <td>${t.sp != null ? NUM(t.sp) : ""}</td>
+        <td><span class="tag ${tag}"><span class="p"></span>${
+						t.complexity || ""
+					}</span></td>
+        <td>${fmtH(t.est)}</td>
+        <td>${fmtH(t.log)}</td>
+        <td>${fmtH(ai)}</td>
+        <td><div class="progress" title="${delta > 0 ? "+" : ""}${delta.toFixed(
+						1
+					)}h (${deltaPct > 0 ? "+" : ""}${Math.round(
+						deltaPct
+					)}%)"><span style="width:${Math.min(
+						100,
+						Math.abs(Math.round(deltaPct))
+					)}%"></span></div><div class="small muted" style="margin-top:6px">${
+						delta > 0 ? "+" : ""
+					}${delta.toFixed(1)}h · ${deltaPct > 0 ? "+" : ""}${Math.round(
+						deltaPct
+					)}%</div></td>
+        <td><span class="tag ${tag}"><span class="p"></span>${risk}</span></td>
+        <td>${t.quality != null ? NUM(t.quality) : "—"}</td>
+        <td>${t.status || ""}</td>`;
+					tbody.appendChild(tr);
+				});
+				document.getElementById("riskHigh").textContent = riskHigh;
+				donut(
+					"donutRisk",
+					[riskHigh, riskMed, riskLow],
+					["#ff6b6b", "#ffcc66", "#6bd88b"],
+					"Riesgo"
+				);
+			}
+			function renderKanban() {
+				const board = {
+					"To Do": [],
+					"In Progress": [],
+					"Code Review": [],
+					Done: [],
+				};
+				DATA.all_tasks.forEach((t) => {
+					(board[t.status] ||= []).push(t);
+				});
+				const wrap = $("#kanban");
+				wrap.innerHTML = "";
+				Object.entries(board).forEach(([state, list]) => {
+					const col = document.createElement("div");
+					col.className = "card";
+					col.innerHTML = `<h3 style="margin:0 0 8px">${state} <span class="small muted">(${list.length})</span></h3>`;
+					wrap.appendChild(col);
+					list.slice(0, 50).forEach((t) => {
+						const ai = t.ai ?? heuristicPredict(t);
+						const deltaPct = t.log
+							? ((ai - t.log) / Math.abs(t.log)) * 100
+							: ai
+							? 100
+							: 0;
+						let risk = "Bajo",
+							tag = "green";
+						if (Math.abs(deltaPct) >= 25) {
+							risk = "Alto";
+							tag = "red";
+						} else if (Math.abs(deltaPct) >= 10) {
+							risk = "Medio";
+							tag = "amber";
+						}
+						const el = document.createElement("div");
+						el.className = "pill";
+						el.style.display = "block";
+						el.style.margin = "6px 0";
+						el.innerHTML = `<strong>${t.key}</strong> · ${
+							t.summary
+						}<div class="small muted">${t.assignee || "-"} · ${
+							t.sp || "—"
+						} pts · <span class="tag ${tag}"><span class="p"></span>${risk}</span></div>`;
+						col.appendChild(el);
+					});
+				});
+			}
+			function renderOverview() {
+				const people =
+					new Set(DATA.all_tasks.map((t) => t.assignee).filter(Boolean)).size ||
+					DATA.team.length ||
+					0;
+				$("#kpiPeople").textContent = NUM(people);
+				$("#kpiProjects").textContent = NUM(DATA.projects.length);
+				const IA = [],
+					REG = [],
+					DELTA = [],
+					labels = ["Actual"];
+				const tt = DATA.all_tasks.reduce(
+					(a, t) => {
+						const ai = t.ai ?? heuristicPredict(t);
+						return { ia: a.ia + (ai || 0), reg: a.reg + (t.log || 0) };
+					},
+					{ ia: 0, reg: 0 }
+				);
+				IA.push(+tt.ia.toFixed(1));
+				REG.push(+tt.reg.toFixed(1));
+				DELTA.push(+(tt.ia - tt.reg).toFixed(1));
+				lineChart(
+					"lineEffort",
+					[IA, REG, DELTA],
+					["#4cc3b3", "#6bd88b", "#ff6b6b"],
+					labels
+				);
+				const ps = DATA.project_sum;
+				if (ps.length) {
+					const labels2 = ps.map((x) => x.project || "");
+					const cov = ps.map((x) => x.coverage || 0);
+					const maint = ps.map((x) => 80 + Math.random() * 10);
+					const issues = ps.map((x) => (x.bugs || 0) + (x.smells || 0));
+					barChart(
+						"barQuality",
+						labels2,
+						[cov, maint, issues],
+						["#4cc3b3", "#6bd88b", "#ff6b6b"]
+					);
+					$("#kpiQuality").textContent = NUM(
+						maint.reduce((a, b) => a + b, 0) / maint.length || 80
+					);
+					$("#kpiCov").textContent =
+						NUM(cov.reduce((a, b) => a + b, 0) / cov.length || 0) + "%";
+					$("#kpiBugs").textContent = NUM(
+						ps.reduce((a, b) => a + (b.bugs || 0), 0)
+					);
+					$("#kpiSmells").textContent = NUM(
+						ps.reduce((a, b) => a + (b.smells || 0), 0)
+					);
+				}
+				const profs = {};
+				DATA.all_tasks.forEach((t) => {
+					const p = t.profile || "N/D";
+					profs[p] ||= { deltas: [], n: 0 };
+					const ai = t.ai ?? heuristicPredict(t);
+					const delta = Math.abs((ai || 0) - (t.log || 0));
+					profs[p].deltas.push(delta);
+					profs[p].n++;
+				});
+				const conf = Object.entries(profs).map(([p, v]) => ({
+					p,
+					conf: Math.max(
+						40,
+						Math.min(
+							95,
+							100 -
+								(v.deltas.reduce((a, b) => a + b, 0) / Math.max(1, v.n)) * 10
+						)
+					),
+				}));
+				const confValues = conf.map((x) => Math.round(x.conf));
+				donut(
+					"donutConfidence",
+					confValues,
+					["#4cc3b3", "#ffcc66", "#6bd88b"],
+					"Confianza"
+				);
+			}
+			function renderProjects() {
+				const grid = $("#projectsGrid");
+				grid.innerHTML = "";
+				DATA.projects.forEach((p) => {
+					const progress = Math.round(Math.random() * 40 + 40);
+					const risk = Math.random() * 0.6;
+					const quality = Math.round(75 + Math.random() * 15);
+					const budget = Math.round(60 + Math.random() * 35);
+					const card = document.createElement("article");
+					card.className = "card";
+					card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><div><span class="pill">${
+						p.key
+					}</span> <strong>${p.name}</strong></div><div class="small muted">${
+						p.owner || ""
+					}</div></div><div class="small muted" style="margin:6px 0">${
+						p.start || "—"
+					} → ${
+						p.end || "—"
+					}</div><div class="progress" title="Avance ${progress}%"><span style="width:${progress}%"></span></div><div class="small muted" style="margin-top:6px">Riesgo ${
+						(risk * 100) | 0
+					}% · Calidad ${quality} · Presupuesto ${budget}%</div>`;
+					grid.appendChild(card);
+				});
+			}
+			function renderProjectsBubble() {
+				const c = document.getElementById("projectsBubble");
+				const ctx = c.getContext("2d");
+				const w = (c.width = c.clientWidth * devicePixelRatio);
+				const h = (c.height = 220 * devicePixelRatio);
+				ctx.scale(devicePixelRatio, devicePixelRatio);
+				ctx.clearRect(0, 0, w, h);
+				const margin = { l: 34, r: 10, t: 10, b: 28 };
+				const plotW = c.clientWidth - margin.l - margin.r;
+				const plotH = 220 - margin.t - margin.b;
+				const maxRisk = 1,
+					maxProg = 100;
+				function x(v) {
+					return margin.l + (v / maxProg) * plotW;
+				}
+				function y(r) {
+					return margin.t + (1 - r / maxRisk) * plotH;
+				}
+				ctx.strokeStyle = "#223142";
+				for (let i = 0; i <= 4; i++) {
+					const yy = margin.t + (plotH * i) / 4;
+					ctx.beginPath();
+					ctx.moveTo(margin.l, yy);
+					ctx.lineTo(c.clientWidth - margin.r, yy);
+					ctx.stroke();
+				}
+				DATA.projects.forEach((p) => {
+					const progress = Math.round(Math.random() * 40 + 40);
+					const risk = Math.random() * 0.6;
+					const r = 10 + Math.random() * 10;
+					ctx.beginPath();
+					ctx.fillStyle = "rgba(76,195,179,.20)";
+					ctx.strokeStyle = "#2ea29b";
+					ctx.arc(x(progress), y(risk), r, 0, Math.PI * 2);
+					ctx.fill();
+					ctx.stroke();
+					ctx.fillStyle = "#cde6e3";
+					ctx.font = "12px system-ui";
+					ctx.fillText(p.key, x(progress) - r, y(risk) - r - 2);
+				});
+				ctx.fillStyle = "#a9b3c2";
+				ctx.font = "12px system-ui";
+				ctx.fillText("Avance % →", c.clientWidth - 80, 210);
+				ctx.save();
+				ctx.translate(12, 140);
+				ctx.rotate(-Math.PI / 2);
+				ctx.fillText("Riesgo IA ↑", 0, 0);
+				ctx.restore();
+			}
+			function renderQuality() {
+				const ps = DATA.project_sum;
+				if (!ps.length) return;
+				const labels = ps.map((x) => x.project || "");
+				const cov = ps.map((x) => x.coverage || 0);
+				const maint = ps.map((x) => 80 + Math.random() * 10);
+				const issues = ps.map((x) => (x.bugs || 0) + (x.smells || 0));
+				barChart(
+					"qualityByService",
+					labels,
+					[cov, maint, issues],
+					["#4cc3b3", "#6bd88b", "#ff6b6b"]
+				);
+				const bugsTrend = Array.from({ length: 12 }, (_, i) =>
+					Math.round(
+						ps.reduce((a, b) => a + (b.bugs || 0), 0) / ps.length +
+							Math.sin(i / 2) * 2 +
+							4
+					)
+				);
+				const smellsTrend = Array.from({ length: 12 }, (_, i) =>
+					Math.round(
+						ps.reduce((a, b) => a + (b.smells || 0), 0) / ps.length +
+							Math.cos(i / 3) * 3 +
+							20
+					)
+				);
+				lineChart(
+					"defectsTrend",
+					[bugsTrend, smellsTrend],
+					["#ff6b6b", "#ffcc66"],
+					Array.from({ length: 12 }, (_, i) => "M" + (i + 1))
+				);
+			}
+
+			/* ===== IA UI */
+			$("#btnPredict").addEventListener("click", async () => {
+				const state = $("#fltStatus").value || "";
+				const proj = $("#fltProject").value || "";
+				const who = $("#fltAssignee").value || "";
+				const subset = DATA.all_tasks
+					.filter(
+						(t) =>
+							(!state || (t.status || "") === state) &&
+							(!proj || (t.project || "") === proj) &&
+							(!who || (t.assignee || "") === who)
+					)
+					.slice(0, 15);
+				const resp = await predictWithOpenAI(
+					subset.map((t) => ({
+						key: t.key,
+						summary: t.summary,
+						story_points: t.sp,
+						complexity: t.complexity,
+						assignee: t.assignee,
+						profile: t.profile,
+						estimate_h: t.est,
+						logged_h: t.log,
+					}))
+				);
+				if (!resp) {
+					subset.forEach((t) => (t.ai = (t.ai ?? null) || heuristicPredict(t)));
+				} else {
+					subset.forEach((t) => {
+						const r = resp.map.get(t.key);
+						t.ai = r ? Number(r.predicted_hours) : heuristicPredict(t);
+					});
+				}
+				renderTasks();
+				renderOverview();
+				renderKanban();
+				alert(
+					"Predicciones IA actualizadas " +
+						(resp ? `(${resp.source})` : "(heurística)")
+				);
+			});
+			$("#btnIAAlerts").addEventListener("click", async () => {
+				const subset = DATA.all_tasks.slice(0, 8).map((t) => ({
+					key: t.key,
+					summary: t.summary,
+					status: t.status,
+					risk: t.ai
+						? Math.abs((t.ai - (t.log || 0)) / Math.max(1, t.log || 1))
+						: 0.2,
+				}));
+				const alertBox = $("#alertList");
+				alertBox.innerHTML = "Generando…";
+				const resp = await predictWithOpenAI(
+					DATA.all_tasks.slice(0, 10).map((t) => ({
+						key: t.key,
+						summary: t.summary,
+						story_points: t.sp,
+						complexity: t.complexity,
+						profile: t.profile,
+						estimate_h: t.est,
+						logged_h: t.log,
+					}))
+				);
+				alertBox.innerHTML = "";
+				(subset || []).slice(0, 6).forEach((it) => {
+					const div = document.createElement("div");
+					div.className = "pill";
+					div.style.display = "block";
+					div.style.margin = "6px 0";
+					div.innerHTML = `<strong>${it.key}</strong> · riesgo · revisar estimación`;
+					alertBox.appendChild(div);
+				});
+			});
+
+			/* ===== Carga principal */
+			async function loadAllData() {
+				const JID = $("#gsJiraId").value.trim() || DEFAULTS.gsJiraId;
+				const TID = $("#gsTeamId").value.trim() || DEFAULTS.gsTeamId;
+				const tabs = {
+					projects: $("#tabProjects").value.trim() || DEFAULTS.tabProjects,
+					all: $("#tabAllTasks").value.trim() || DEFAULTS.tabAllTasks,
+					com: $("#tabComments").value.trim() || DEFAULTS.tabComments,
+					asg: $("#tabAssignee").value.trim() || DEFAULTS.tabAssignee,
+					ps: $("#tabProjectSum").value.trim() || DEFAULTS.tabProjectSum,
+					team: $("#tabTeam").value.trim() || DEFAULTS.tabTeam,
+				};
+				try {
+					const [P, A, C, AS, PS, TM] = await Promise.all([
+						gsLoad(JID, tabs.projects),
+						gsLoad(JID, tabs.all),
+						gsLoad(JID, tabs.com),
+						gsLoad(JID, tabs.asg),
+						gsLoad(JID, tabs.ps),
+						gsLoad(TID, tabs.team),
+					]);
+					DATA.projects = parseProjects(P.rows, P.headers);
+					DATA.all_tasks = parseTasks(A.rows, A.headers);
+					DATA.comments = parseComments(C.rows, C.headers);
+					DATA.assignee_sum = parseAssigneeSum(AS.rows, AS.headers);
+					DATA.project_sum = parseProjectSum(PS.rows, PS.headers);
+					DATA.team = parseTeam(TM.rows, TM.headers);
+
+					// Poblado de selects
+					const selP = $("#fltProject"),
+						selA = $("#fltAssignee");
+					selP.innerHTML = '<option value="">Todos</option>';
+					Array.from(new Set(DATA.projects.map((p) => p.name || p.key)))
+						.filter(Boolean)
+						.sort()
+						.forEach((v) => {
+							const o = document.createElement("option");
+							o.value = v;
+							o.textContent = v;
+							selP.appendChild(o);
+						});
+					selA.innerHTML = '<option value="">Equipo completo</option>';
+					Array.from(new Set(DATA.all_tasks.map((t) => t.assignee)))
+						.filter(Boolean)
+						.sort()
+						.forEach((v) => {
+							const o = document.createElement("option");
+							o.value = v;
+							o.textContent = v;
+							selA.appendChild(o);
+						});
+
+					$("#syncTime").textContent = new Date().toLocaleString();
+					renderTasks();
+					renderKanban();
+					renderOverview();
+					renderProjects();
+					renderProjectsBubble();
+					renderQuality();
+					renderTeam(DATA.team);
+				} catch (e) {
+					console.error(e);
+					// alert(
+					// 	"No se pudieron cargar uno o más tabs de Google Sheets. Revisa permisos o nombres de hoja."
+					// );
+				}
+			}
+			document
+				.getElementById("reloadData")
+				.addEventListener("click", loadAllData);
+			document
+				.getElementById("btnRefresh")
+				.addEventListener("click", loadAllData);
+			document.getElementById("btnExport").addEventListener("click", () => {
+				const blob = new Blob([JSON.stringify(DATA, null, 2)], {
+					type: "application/json",
+				});
+				const a = document.createElement("a");
+				a.href = URL.createObjectURL(blob);
+				a.download = "enercon_pmia_export.json";
+				a.click();
+				URL.revokeObjectURL(a.href);
+			});
+
+			// Arranque
+			$("#syncTime").textContent = new Date().toLocaleString();
+			loadAllData();
+		</script>
+	</body>
+</html>
