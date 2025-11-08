@@ -470,81 +470,141 @@
 
 			<!-- RESUMEN -->
 			<main class="content" id="overview">
-				<section class="kpis">
-					<article class="card kpi">
-						<div class="title">Fuente de datos</div>
-						<div class="value">Google Sheets (Proxy)</div>
-						<div class="sub">Última sync: <span id="syncTime">—</span></div>
-					</article>
-					<article class="card kpi">
-						<div class="title">Proyectos activos</div>
-						<div class="value" id="kpiProjects">0</div>
-						<div class="sub">Personas: <span id="kpiPeople">0</span></div>
-					</article>
-					<article class="card kpi">
-						<div class="title">Riesgo de tiempo (IA)</div>
-						<div class="value"><span id="riskHigh">0</span> alto</div>
-						<div class="sub">Δ &gt; 25% vs registrado</div>
-					</article>
-					<article class="card kpi">
-						<div class="title">Calidad promedio</div>
-						<div class="value" id="kpiQuality">—</div>
-						<div class="sub">
-							Cobertura <span id="kpiCov">—</span> · Bugs
-							<span id="kpiBugs">—</span> · Smells <span id="kpiSmells">—</span>
-						</div>
-					</article>
-				</section>
+                                <section class="kpis">
+                                        <article class="card kpi" title="Fuente actual de los datos sincronizados">
+                                                <div class="title">Fuente de datos</div>
+                                                <div class="value">Google Sheets (Proxy)</div>
+                                                <div class="sub">Última sync: <span id="syncTime">—</span></div>
+                                        </article>
+                                        <article class="card kpi" title="Cantidad de proyectos activos en la hoja y personas distintas con tareas">
+                                                <div class="title">Proyectos activos</div>
+                                                <div class="value" id="kpiProjects">0</div>
+                                                <div class="sub">Personas: <span id="kpiPeople">0</span></div>
+                                        </article>
+                                        <article class="card kpi" title="Tareas cuyo esfuerzo registrado vs. el estimado por IA difiere más del 25%">
+                                                <div class="title">Riesgo de tiempo (IA)</div>
+                                                <div class="value"><span id="riskHigh">0</span> alto</div>
+                                                <div class="sub">Δ &gt; 25% vs registrado</div>
+                                        </article>
+                                        <article class="card kpi" title="Indicadores de calidad provenientes del tab de resumen por proyecto">
+                                                <div class="title">Calidad promedio</div>
+                                                <div class="value" id="kpiQuality">—</div>
+                                                <div class="sub">
+                                                        Cobertura <span id="kpiCov">—</span> · Bugs
+                                                        <span id="kpiBugs">—</span> · Smells <span id="kpiSmells">—</span>
+                                                </div>
+                                        </article>
+                                </section>
 
-				<section class="grid-3">
-					<article class="card">
-						<div class="panel-title">
-							<h3>Predicción IA vs registrado — por sprint</h3>
-						</div>
-						<canvas id="lineEffort" height="220"></canvas>
-					</article>
-					<article class="card">
-						<div class="panel-title"><h3>Distribución de riesgo (IA)</h3></div>
-						<div
-							id="donutRisk"
-							style="height: 240px; display: grid; place-items: center"
-						></div>
-					</article>
-					<article class="card">
-						<div class="panel-title">
-							<h3>Alertas de IA</h3>
-							<button class="btn secondary" id="btnIAAlerts">Generar</button>
-						</div>
-						<div id="alertList"></div>
-					</article>
-				</section>
+                                <section class="grid-2">
+                                        <article class="card" id="teamHighlights" title="Resumen semanal de desempeño del equipo respecto a horas y riesgo">
+                                                <div class="panel-title"><h3>Resumen del equipo (semana actual)</h3></div>
+                                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+                                                        <div>
+                                                                <h4 class="small muted">Top 3 desempeño</h4>
+                                                                <ol id="topPerformers" class="small" style="margin: 0; padding-left: 18px"></ol>
+                                                        </div>
+                                                        <div>
+                                                                <h4 class="small muted">Top 3 riesgo</h4>
+                                                                <ol id="topRisk" class="small" style="margin: 0; padding-left: 18px"></ol>
+                                                        </div>
+                                                </div>
+                                                <div class="small muted" id="hoursSummary" style="margin-top: 12px">Sin datos de horas cargadas.</div>
+                                        </article>
+                                        <article class="card" id="projectSummaryCard" title="Consolidado del proyecto Proyectos de SW">
+                                                <div class="panel-title"><h3>Proyecto: Proyectos de SW</h3></div>
+                                                <div id="projectHeadline" class="value" style="font-size: 26px">—</div>
+                                                <div class="small" id="projectTotals" style="margin-top: 6px">Carga de trabajo no disponible.</div>
+                                                <div class="small muted" id="projectRisks" style="margin-top: 10px"></div>
+                                        </article>
+                                </section>
 
-				<section class="grid-2">
-					<article class="card">
-						<div class="panel-title">
-							<h3>Calidad de código — agregados</h3>
-						</div>
-						<canvas id="barQuality" height="220"></canvas>
-					</article>
-					<article class="card">
-						<div class="panel-title"><h3>Confianza por perfil</h3></div>
-						<div
-							id="donutConfidence"
-							style="height: 240px; display: grid; place-items: center"
-						></div>
+                                <article class="card" title="Detalle semanal de horas registradas por cada integrante">
+                                        <div class="panel-title"><h3>Horas registradas por usuario (semana)</h3></div>
+                                        <div class="table">
+                                                <table>
+                                                        <thead>
+                                                                <tr>
+                                                                        <th>Usuario</th>
+                                                                        <th>Horas</th>
+                                                                        <th>Tareas</th>
+                                                                        <th>Story Points</th>
+                                                                        <th>Δ IA promedio</th>
+                                                                </tr>
+                                                        </thead>
+                                                        <tbody id="hoursTableBody"></tbody>
+                                                </table>
+                                        </div>
+                                </article>
+
+                                <section class="grid-3">
+                                        <article class="card" title="Comparativa de horas estimadas por IA frente a lo registrado en el sprint actual">
+                                                <div class="panel-title">
+                                                        <h3>Predicción IA vs registrado — por sprint</h3>
+                                                </div>
+                                                <canvas id="lineEffort" height="220"></canvas>
+                                        </article>
+                                        <article class="card" title="Distribución de niveles de riesgo según la desviación entre IA y horas registradas">
+                                                <div class="panel-title"><h3>Distribución de riesgo (IA)</h3></div>
+                                                <div
+                                                        id="donutRisk"
+                                                        style="height: 240px; display: grid; place-items: center"
+                                                ></div>
+                                        </article>
+                                        <article class="card" title="Alertas generadas por IA a partir de las tareas filtradas">
+                                                <div class="panel-title">
+                                                        <h3>Alertas de IA</h3>
+                                                        <button class="btn secondary" id="btnIAAlerts">Generar</button>
+                                                </div>
+                                                <div id="alertList"></div>
+                                        </article>
+                                </section>
+
+                                <section class="grid-2">
+                                        <article class="card" title="Indicadores de cobertura, mantenimiento y defectos agregados">
+                                                <div class="panel-title">
+                                                        <h3>Calidad de código — agregados</h3>
+                                                </div>
+                                                <canvas id="barQuality" height="220"></canvas>
+                                        </article>
+                                        <article class="card" title="Precisión estimada de la IA por perfil de asignación">
+                                                <div class="panel-title"><h3>Confianza por perfil</h3></div>
+                                                <div
+                                                        id="donutConfidence"
+                                                        style="height: 240px; display: grid; place-items: center"
+                                                ></div>
 					</article>
 				</section>
 			</main>
 
-			<!-- PROYECTOS -->
-			<section class="content hidden" id="proyectos">
-				<h2>Proyectos</h2>
-				<div id="projectsGrid" class="team-grid"></div>
-				<article class="card">
-					<div class="panel-title"><h3>Riesgo vs Avance (IA)</h3></div>
-					<canvas id="projectsBubble" height="220"></canvas>
-				</article>
-			</section>
+                        <!-- PROYECTOS -->
+                        <section class="content hidden" id="proyectos">
+                                <h2>Proyectos</h2>
+                                <div id="projectsGrid" class="team-grid"></div>
+                                <article class="card">
+                                        <div class="panel-title"><h3>Riesgo vs Avance (IA)</h3></div>
+                                        <canvas id="projectsBubble" height="220"></canvas>
+                                </article>
+                                <article class="card" title="Riesgos calculados para cada épico del proyecto Proyectos de SW">
+                                        <div class="panel-title"><h3>Riesgos por épico</h3></div>
+                                        <div class="table">
+                                                <table>
+                                                        <thead>
+                                                                <tr>
+                                                                        <th>Épico</th>
+                                                                        <th>Tareas</th>
+                                                                        <th>Estimado</th>
+                                                                        <th>Registrado</th>
+                                                                        <th>Riesgo técnico</th>
+                                                                        <th>Riesgo financiero</th>
+                                                                        <th>Riesgo operativo</th>
+                                                                </tr>
+                                                        </thead>
+                                                        <tbody id="epicRiskTableBody"></tbody>
+                                                </table>
+                                        </div>
+                                </article>
+                        </section>
 
 			<!-- SPRINTS -->
 			<section class="content hidden" id="sprints">
@@ -742,15 +802,16 @@
 
 		<script>
 			/* ===== Navegación */
-			const pages = [
-				"overview",
-				"proyectos",
-				"sprints",
-				"tareas",
-				"calidad",
-				"equipo",
-				"ajustes",
-			];
+                        const pages = [
+                                "overview",
+                                "proyectos",
+                                "sprints",
+                                "tareas",
+                                "calidad",
+                                "equipo",
+                                "ajustes",
+                        ];
+                        const TARGET_PROJECT_NAME = "proyectos de sw";
 			const sideNav = document.getElementById("sideNav");
 			sideNav.querySelectorAll("a").forEach((a) =>
 				a.addEventListener("click", (ev) => {
@@ -811,8 +872,15 @@
 				if (n == null) return null;
 				return n > 1000 ? n / 3600 : n;
 			};
-			const spToComplexity = (sp) =>
-				sp == null ? "Baja" : sp >= 13 ? "Alta" : sp >= 8 ? "Media" : "Baja";
+                        const spToComplexity = (sp) =>
+                                sp == null ? "Baja" : sp >= 13 ? "Alta" : sp >= 8 ? "Media" : "Baja";
+                        const doneStatus = /(done|hecho|cerrad|complet|finaliz|resuelto)/i;
+                        const riskLevel = (score) => (score >= 60 ? "Alto" : score >= 30 ? "Medio" : "Bajo");
+                        const riskClass = (score) => (score >= 60 ? "red" : score >= 30 ? "amber" : "green");
+                        const riskBadge = (score, description = "") =>
+                                `<span class="tag ${riskClass(score)}" title="${description.replace(/"/g, "'")}"><span class="p"></span>${riskLevel(
+                                        score
+                                )} (${Math.round(score)}%)</span>`;
 
 			/* ===== Config por defecto */
 			const DEFAULTS = {
@@ -980,7 +1048,15 @@
 					"nivel",
 				]);
 				const complexity = pick(headers, ["complexity", "complejidad"]);
-				const quality = pick(headers, ["quality", "calidad", "score"]);
+                                const quality = pick(headers, ["quality", "calidad", "score"]);
+                                const epic = pick(headers, [
+                                        "epic",
+                                        "épico",
+                                        "epico",
+                                        "epic_name",
+                                        "epic link",
+                                        "epic_link",
+                                ]);
 				return rows
 					.map((r) => {
 						const spn = toNumber(strip(r[sp]));
@@ -992,15 +1068,16 @@
 							summary: strip(r[summary]),
 							assignee: strip(r[assignee]),
 							status: strip(r[status]),
-							project: strip(r[project]),
-							profile: profile ? strip(r[profile]) : "",
-							sp: spn ?? null,
-							complexity: cx,
-							est: estH,
-							log: logH,
-							ai: null,
-							quality: quality ? toNumber(r[quality]) : null,
-						};
+                                                        project: strip(r[project]),
+                                                        profile: profile ? strip(r[profile]) : "",
+                                                        sp: spn ?? null,
+                                                        complexity: cx,
+                                                        est: estH,
+                                                        log: logH,
+                                                        ai: null,
+                                                        quality: quality ? toNumber(r[quality]) : null,
+                                                        epic: epic ? strip(r[epic]) : "",
+                                                };
 					})
 					.filter((t) => t.key && t.summary);
 			}
@@ -1067,54 +1144,75 @@
 					smells: toNumber(r[smells]),
 				}));
 			}
-			function parseTeam(rows, headers) {
-				const name = pick(headers, [
-					"nombre_completo",
-					"nombre completo",
-					"name",
-				]);
-				const email = pick(headers, ["email"]);
-				const country = pick(headers, ["ubicacion_pais", "pais"]);
-				const tz = pick(headers, ["timezone"]);
-				const senior = pick(headers, ["seniority", "perfil"]);
-				const role = pick(headers, ["rol_principal", "rol", "role"]);
-				const months = pick(headers, ["antiguedad_meses"]);
-				const langs = pick(headers, ["lenguajes"]);
-				const frameworks = pick(headers, ["frameworks"]);
-				const avail = pick(headers, ["disponibilidad_horas_semana"]);
-				const vel = pick(headers, ["velocidad_story_points_sprint"]);
-				const rework = pick(headers, ["tasa_retrabajo_porcentaje"]);
-				const bugsPR = pick(headers, ["tasa_bugs_introducidos_por_pr"]);
-				const avatar = pick(headers, ["avatar", "foto", "image", "avatar_url"]);
-				return rows
-					.map((r) => ({
-						nombre_completo: strip(r[name]),
-						email: strip(r[email]),
-						ubicacion_pais: strip(r[country]),
-						timezone: strip(r[tz]),
-						seniority: strip(r[senior]),
-						rol_principal: strip(r[role]),
-						antiguedad_meses: toNumber(r[months]) || 0,
-						lenguajes: strip(r[langs]),
-						frameworks: strip(r[frameworks]),
-						disponibilidad_horas_semana: toNumber(r[avail]) || 40,
-						velocidad_story_points_sprint: toNumber(r[vel]) || 0,
-						tasa_retrabajo_porcentaje: toNumber(r[rework]) || 0,
-						tasa_bugs_introducidos_por_pr: toNumber(r[bugsPR]) || 0.1,
-						AVATAR: strip(r[avatar]),
-					}))
-					.filter((p) => p.nombre_completo);
-			}
+                        function parseTeam(rows, headers) {
+                                const name = pick(headers, [
+                                        "nombre_completo",
+                                        "nombre completo",
+                                        "name",
+                                ]);
+                                const email = pick(headers, ["email"]);
+                                const country = pick(headers, ["ubicacion_pais", "pais"]);
+                                const tz = pick(headers, ["timezone"]);
+                                const senior = pick(headers, ["seniority", "perfil"]);
+                                const role = pick(headers, ["rol_principal", "rol", "role"]);
+                                const months = pick(headers, ["antiguedad_meses"]);
+                                const langs = pick(headers, ["lenguajes"]);
+                                const frameworks = pick(headers, ["frameworks"]);
+                                const avail = pick(headers, ["disponibilidad_horas_semana"]);
+                                const vel = pick(headers, ["velocidad_story_points_sprint"]);
+                                const rework = pick(headers, ["tasa_retrabajo_porcentaje"]);
+                                const bugsPR = pick(headers, ["tasa_bugs_introducidos_por_pr"]);
+                                const avatar = pick(headers, ["avatar", "foto", "image", "avatar_url"]);
+                                const projectCol = pick(headers, ["proyecto", "project", "equipo", "squad"]);
+                                const activeCol = pick(headers, ["activo", "active", "en_proyecto", "habilitado"]);
+                                return rows
+                                        .map((r) => {
+                                                const proyecto = projectCol ? strip(r[projectCol]) : "";
+                                                const activeVal = activeCol ? (strip(r[activeCol]) || "").toLowerCase() : "";
+                                                const activo =
+                                                        activeCol
+                                                                ? !["no", "false", "0"].includes(activeVal)
+                                                                : true;
+                                                return {
+                                                        nombre_completo: strip(r[name]),
+                                                        email: strip(r[email]),
+                                                        ubicacion_pais: strip(r[country]),
+                                                        timezone: strip(r[tz]),
+                                                        seniority: strip(r[senior]),
+                                                        rol_principal: strip(r[role]),
+                                                        antiguedad_meses: toNumber(r[months]) || 0,
+                                                        lenguajes: strip(r[langs]),
+                                                        frameworks: strip(r[frameworks]),
+                                                        disponibilidad_horas_semana: toNumber(r[avail]) || 40,
+                                                        velocidad_story_points_sprint: toNumber(r[vel]) || 24,
+                                                        tasa_retrabajo_porcentaje: toNumber(r[rework]) || 0,
+                                                        tasa_bugs_introducidos_por_pr: toNumber(r[bugsPR]) || 0,
+                                                        avatar: strip(r[avatar]),
+                                                        proyecto,
+                                                        activo,
+                                                };
+                                        })
+                                        .filter(
+                                                (p) =>
+                                                        p.nombre_completo &&
+                                                        p.activo &&
+                                                        (!p.proyecto ||
+                                                                p.proyecto
+                                                                        .toLowerCase()
+                                                                        .includes(TARGET_PROJECT_NAME))
+                                        );
+                        }
 
 			/* ===== Datos globales */
-			let DATA = {
-				projects: [],
-				all_tasks: [],
-				comments: [],
-				assignee_sum: [],
-				project_sum: [],
-				team: [],
-			};
+                        let DATA = {
+                                projects: [],
+                                all_tasks: [],
+                                comments: [],
+                                assignee_sum: [],
+                                project_sum: [],
+                                team: [],
+                                epic_stats: [],
+                        };
 
 			/* ===== Mini charts */
 			function lineChart(canvasId, series, colors, xlabels = ["Actual"]) {
@@ -1366,20 +1464,20 @@
 					sIA = scoreIA(p);
 				const card = document.createElement("article");
 				card.className = "card person";
-				card.innerHTML = `<div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><div class="small muted">${(
-					p.seniority || ""
-				).toUpperCase()} · ${(
-					p.rol_principal || ""
-				).toUpperCase()}</div><div style="font-size:18px;font-weight:800">${
-					p.nombre_completo || "-"
-				}</div></div><div class="stars">${starTxt}</div></div><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="avatar">${
-					p.AVATAR
-						? `<img src="${p.AVATAR}" alt="${p.nombre_completo}">`
-						: (p.nombre_completo || "?")
-								.split(" ")
-								.map((x) => x[0])
-								.join("")
-								.slice(0, 2)
+                                card.innerHTML = `<div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div><div class="small muted">${(
+                                        p.seniority || ""
+                                ).toUpperCase()} · ${(
+                                        p.rol_principal || ""
+                                ).toUpperCase()}</div><div style="font-size:18px;font-weight:800">${
+                                        p.nombre_completo || "-"
+                                }</div></div><div class="stars">${starTxt}</div></div><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="avatar">${
+                                        p.avatar
+                                                ? `<img src="${p.avatar}" alt="${p.nombre_completo}">`
+                                                : (p.nombre_completo || "?")
+                                                                .split(" ")
+                                                                .map((x) => x[0])
+                                                                .join("")
+                                                                .slice(0, 2)
 				}</div><div class="small"><div>📧 <a href="mailto:${p.email}">${
 					p.email || ""
 				}</a></div><div>🌐 ${p.ubicacion_pais || ""} · ${
@@ -1455,36 +1553,154 @@
 			);
 
 			/* ===== Render tareas + KPIs */
-			function heuristicPredict(t) {
-				const base = (t.sp || 2) * 1.2;
-				const k = (t.complexity || "").toLowerCase().includes("alta")
-					? 1.4
-					: (t.complexity || "").toLowerCase().includes("media")
-					? 1.15
-					: 1.0;
-				const profile = (t.profile || "").toLowerCase();
-				const kp = profile.startsWith("sen")
-					? 0.9
-					: profile.includes("semi") || profile.includes("mid")
-					? 1.0
-					: 1.15;
-				return Math.max(1, +(base * k * kp).toFixed(1));
-			}
-			function renderTasks() {
-				const tbody = $("#rows");
-				tbody.innerHTML = "";
-				const state = $("#fltStatus").value || "";
-				const proj = $("#fltProject").value || "";
-				const who = $("#fltAssignee").value || "";
-				const rows = DATA.all_tasks.filter(
-					(t) =>
-						(!state || (t.status || "") === state) &&
-						(!proj || (t.project || "") === proj) &&
-						(!who || (t.assignee || "") === who)
-				);
-				let riskHigh = 0,
-					riskMed = 0,
-					riskLow = 0;
+                        function heuristicPredict(t) {
+                                const base = (t.sp || 2) * 1.2;
+                                const k = (t.complexity || "").toLowerCase().includes("alta")
+                                        ? 1.4
+                                        : (t.complexity || "").toLowerCase().includes("media")
+                                        ? 1.15
+                                        : 1.0;
+                                const profile = (t.profile || "").toLowerCase();
+                                const kp = profile.startsWith("sen")
+                                        ? 0.9
+                                        : profile.includes("semi") || profile.includes("mid")
+                                        ? 1.0
+                                        : 1.15;
+                                return Math.max(1, +(base * k * kp).toFixed(1));
+                        }
+                        function getFilteredTasks() {
+                                const state = $("#fltStatus") ? $("#fltStatus").value || "" : "";
+                                const proj = $("#fltProject") ? $("#fltProject").value || "" : "";
+                                const who = $("#fltAssignee") ? $("#fltAssignee").value || "" : "";
+                                return DATA.all_tasks.filter(
+                                        (t) =>
+                                                (!state || (t.status || "") === state) &&
+                                                (!proj || (t.project || "") === proj) &&
+                                                (!who || (t.assignee || "") === who)
+                                );
+                        }
+                        function computeProjectInsights(projectName = TARGET_PROJECT_NAME) {
+                                const target = (projectName || "").toLowerCase();
+                                const displayName = projectName
+                                        .split(" ")
+                                        .filter(Boolean)
+                                        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                                        .join(" ");
+                                const projectInfo =
+                                        DATA.projects.find((p) =>
+                                                ((p.name || p.key || "").toLowerCase() || "").includes(target)
+                                        ) || { key: "", name: displayName, owner: "" };
+                                const projectSummary = DATA.project_sum.find((p) =>
+                                        ((p.project || "").toLowerCase() || "").includes(target)
+                                );
+                                const tasks = DATA.all_tasks.filter((t) =>
+                                        ((t.project || "").toLowerCase() || "").includes(target)
+                                );
+                                const totals = {
+                                        tasks: tasks.length,
+                                        done: 0,
+                                        est: 0,
+                                        log: 0,
+                                        sp: 0,
+                                        coverage: projectSummary?.coverage ?? null,
+                                        bugs: projectSummary?.bugs ?? null,
+                                        smells: projectSummary?.smells ?? null,
+                                        hours: projectSummary?.hours ?? null,
+                                        issues: projectSummary?.issues ?? tasks.length,
+                                };
+                                const epicMap = new Map();
+                                tasks.forEach((t) => {
+                                        const epicName = t.epic || t.project || "Sin épico";
+                                        const entry = epicMap.get(epicName) || {
+                                                epic: epicName,
+                                                tasks: 0,
+                                                est: 0,
+                                                log: 0,
+                                                sp: 0,
+                                                highComplexity: 0,
+                                                open: 0,
+                                                done: 0,
+                                                deltaAccum: 0,
+                                        };
+                                        entry.tasks++;
+                                        entry.est += t.est || 0;
+                                        entry.log += t.log || 0;
+                                        entry.sp += t.sp || 0;
+                                        if ((t.complexity || "").toLowerCase().includes("alta")) entry.highComplexity++;
+                                        if (doneStatus.test((t.status || "").toLowerCase())) entry.done++;
+                                        else entry.open++;
+                                        const ai = t.ai ?? heuristicPredict(t);
+                                        const base = t.log || ai || 0;
+                                        const deltaPct = base
+                                                ? (Math.abs((ai || 0) - (t.log || 0)) / Math.max(1, base)) * 100
+                                                : 0;
+                                        entry.deltaAccum += deltaPct;
+                                        epicMap.set(epicName, entry);
+                                        totals.est += t.est || 0;
+                                        totals.log += t.log || 0;
+                                        totals.sp += t.sp || 0;
+                                        if (doneStatus.test((t.status || "").toLowerCase())) totals.done++;
+                                });
+                                const epics = Array.from(epicMap.values()).map((info) => {
+                                        const riskTechnical = info.tasks ? (info.highComplexity / info.tasks) * 100 : 0;
+                                        const diff = info.est ? info.log - info.est : info.log;
+                                        const riskFinancial = info.est
+                                                ? Math.min(100, (Math.abs(diff) / Math.max(1, info.est)) * 100)
+                                                : info.log
+                                                ? 100
+                                                : 0;
+                                        const riskOperational = info.tasks ? (info.open / info.tasks) * 100 : 0;
+                                        const progress = info.tasks ? (info.done / info.tasks) * 100 : 0;
+                                        const avgDelta = info.tasks ? info.deltaAccum / info.tasks : 0;
+                                        return {
+                                                epic: info.epic,
+                                                tasks: info.tasks,
+                                                est: info.est,
+                                                log: info.log,
+                                                sp: info.sp,
+                                                highComplexity: info.highComplexity,
+                                                open: info.open,
+                                                done: info.done,
+                                                risk: {
+                                                        technical: riskTechnical,
+                                                        financial: riskFinancial,
+                                                        operational: riskOperational,
+                                                        combined: (riskTechnical + riskFinancial + riskOperational) / 3,
+                                                        deltaAvg: avgDelta,
+                                                },
+                                                progress,
+                                                descriptions: {
+                                                        technical: `${info.highComplexity} de ${info.tasks} tareas con alta complejidad.`,
+                                                        financial:
+                                                                info.est || info.log
+                                                                        ? `Desviación ${diff >= 0 ? "+" : ""}${Math.round(
+                                                                                  info.est
+                                                                                          ? (diff / Math.max(1, info.est)) *
+                                                                                            100
+                                                                                          : 100
+                                                                          )}% (${fmtH(info.log)} vs ${fmtH(info.est)}).`
+                                                                        : "Sin estimaciones registradas.",
+                                                        operational: `${info.open} tareas pendientes de ${info.tasks} en el épico.`,
+                                                },
+                                        };
+                                });
+                                epics.sort((a, b) => b.risk.combined - a.risk.combined);
+                                const progressTotal = totals.tasks ? Math.round((totals.done / totals.tasks) * 100) : 0;
+                                return {
+                                        project: projectInfo,
+                                        summary: projectSummary,
+                                        tasks,
+                                        totals: { ...totals, progress: progressTotal },
+                                        epics,
+                                };
+                        }
+                        function renderTasks() {
+                                const tbody = $("#rows");
+                                tbody.innerHTML = "";
+                                const rows = getFilteredTasks();
+                                let riskHigh = 0,
+                                        riskMed = 0,
+                                        riskLow = 0;
 				rows.forEach((t) => {
 					const ai = t.ai ?? heuristicPredict(t);
 					const delta = ai - (t.log || 0);
@@ -1545,16 +1761,17 @@
 					"Riesgo"
 				);
 			}
-			function renderKanban() {
-				const board = {
-					"To Do": [],
-					"In Progress": [],
-					"Code Review": [],
-					Done: [],
-				};
-				DATA.all_tasks.forEach((t) => {
-					(board[t.status] ||= []).push(t);
-				});
+                        function renderKanban() {
+                                const board = {
+                                        "To Do": [],
+                                        "In Progress": [],
+                                        "Code Review": [],
+                                        Done: [],
+                                };
+                                const tasks = getFilteredTasks();
+                                tasks.forEach((t) => {
+                                        (board[t.status] ||= []).push(t);
+                                });
 				const wrap = $("#kanban");
 				wrap.innerHTML = "";
 				Object.entries(board).forEach(([state, list]) => {
@@ -1591,199 +1808,429 @@
 					});
 				});
 			}
-			function renderOverview() {
-				const people =
-					new Set(DATA.all_tasks.map((t) => t.assignee).filter(Boolean)).size ||
-					DATA.team.length ||
-					0;
-				$("#kpiPeople").textContent = NUM(people);
-				$("#kpiProjects").textContent = NUM(DATA.projects.length);
-				const IA = [],
-					REG = [],
-					DELTA = [],
-					labels = ["Actual"];
-				const tt = DATA.all_tasks.reduce(
-					(a, t) => {
-						const ai = t.ai ?? heuristicPredict(t);
-						return { ia: a.ia + (ai || 0), reg: a.reg + (t.log || 0) };
-					},
-					{ ia: 0, reg: 0 }
-				);
-				IA.push(+tt.ia.toFixed(1));
-				REG.push(+tt.reg.toFixed(1));
-				DELTA.push(+(tt.ia - tt.reg).toFixed(1));
-				lineChart(
-					"lineEffort",
-					[IA, REG, DELTA],
-					["#4cc3b3", "#6bd88b", "#ff6b6b"],
-					labels
-				);
-				const ps = DATA.project_sum;
-				if (ps.length) {
-					const labels2 = ps.map((x) => x.project || "");
-					const cov = ps.map((x) => x.coverage || 0);
-					const maint = ps.map((x) => 80 + Math.random() * 10);
-					const issues = ps.map((x) => (x.bugs || 0) + (x.smells || 0));
-					barChart(
-						"barQuality",
-						labels2,
-						[cov, maint, issues],
-						["#4cc3b3", "#6bd88b", "#ff6b6b"]
-					);
-					$("#kpiQuality").textContent = NUM(
-						maint.reduce((a, b) => a + b, 0) / maint.length || 80
-					);
-					$("#kpiCov").textContent =
-						NUM(cov.reduce((a, b) => a + b, 0) / cov.length || 0) + "%";
-					$("#kpiBugs").textContent = NUM(
-						ps.reduce((a, b) => a + (b.bugs || 0), 0)
-					);
-					$("#kpiSmells").textContent = NUM(
-						ps.reduce((a, b) => a + (b.smells || 0), 0)
-					);
-				}
-				const profs = {};
-				DATA.all_tasks.forEach((t) => {
-					const p = t.profile || "N/D";
-					profs[p] ||= { deltas: [], n: 0 };
-					const ai = t.ai ?? heuristicPredict(t);
-					const delta = Math.abs((ai || 0) - (t.log || 0));
-					profs[p].deltas.push(delta);
-					profs[p].n++;
-				});
-				const conf = Object.entries(profs).map(([p, v]) => ({
-					p,
-					conf: Math.max(
-						40,
-						Math.min(
-							95,
-							100 -
-								(v.deltas.reduce((a, b) => a + b, 0) / Math.max(1, v.n)) * 10
-						)
-					),
-				}));
-				const confValues = conf.map((x) => Math.round(x.conf));
-				donut(
-					"donutConfidence",
-					confValues,
-					["#4cc3b3", "#ffcc66", "#6bd88b"],
-					"Confianza"
-				);
-			}
-			function renderProjects() {
-				const grid = $("#projectsGrid");
-				grid.innerHTML = "";
-				DATA.projects.forEach((p) => {
-					const progress = Math.round(Math.random() * 40 + 40);
-					const risk = Math.random() * 0.6;
-					const quality = Math.round(75 + Math.random() * 15);
-					const budget = Math.round(60 + Math.random() * 35);
-					const card = document.createElement("article");
-					card.className = "card";
-					card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><div><span class="pill">${
-						p.key
-					}</span> <strong>${p.name}</strong></div><div class="small muted">${
-						p.owner || ""
-					}</div></div><div class="small muted" style="margin:6px 0">${
-						p.start || "—"
-					} → ${
-						p.end || "—"
-					}</div><div class="progress" title="Avance ${progress}%"><span style="width:${progress}%"></span></div><div class="small muted" style="margin-top:6px">Riesgo ${
-						(risk * 100) | 0
-					}% · Calidad ${quality} · Presupuesto ${budget}%</div>`;
-					grid.appendChild(card);
-				});
-			}
-			function renderProjectsBubble() {
-				const c = document.getElementById("projectsBubble");
-				const ctx = c.getContext("2d");
-				const w = (c.width = c.clientWidth * devicePixelRatio);
-				const h = (c.height = 220 * devicePixelRatio);
-				ctx.scale(devicePixelRatio, devicePixelRatio);
-				ctx.clearRect(0, 0, w, h);
-				const margin = { l: 34, r: 10, t: 10, b: 28 };
-				const plotW = c.clientWidth - margin.l - margin.r;
-				const plotH = 220 - margin.t - margin.b;
-				const maxRisk = 1,
-					maxProg = 100;
-				function x(v) {
-					return margin.l + (v / maxProg) * plotW;
-				}
-				function y(r) {
-					return margin.t + (1 - r / maxRisk) * plotH;
-				}
-				ctx.strokeStyle = "#223142";
-				for (let i = 0; i <= 4; i++) {
-					const yy = margin.t + (plotH * i) / 4;
-					ctx.beginPath();
-					ctx.moveTo(margin.l, yy);
-					ctx.lineTo(c.clientWidth - margin.r, yy);
-					ctx.stroke();
-				}
-				DATA.projects.forEach((p) => {
-					const progress = Math.round(Math.random() * 40 + 40);
-					const risk = Math.random() * 0.6;
-					const r = 10 + Math.random() * 10;
-					ctx.beginPath();
-					ctx.fillStyle = "rgba(76,195,179,.20)";
-					ctx.strokeStyle = "#2ea29b";
-					ctx.arc(x(progress), y(risk), r, 0, Math.PI * 2);
-					ctx.fill();
-					ctx.stroke();
-					ctx.fillStyle = "#cde6e3";
-					ctx.font = "12px system-ui";
-					ctx.fillText(p.key, x(progress) - r, y(risk) - r - 2);
-				});
-				ctx.fillStyle = "#a9b3c2";
-				ctx.font = "12px system-ui";
-				ctx.fillText("Avance % →", c.clientWidth - 80, 210);
-				ctx.save();
-				ctx.translate(12, 140);
-				ctx.rotate(-Math.PI / 2);
-				ctx.fillText("Riesgo IA ↑", 0, 0);
-				ctx.restore();
-			}
-			function renderQuality() {
-				const ps = DATA.project_sum;
-				if (!ps.length) return;
-				const labels = ps.map((x) => x.project || "");
-				const cov = ps.map((x) => x.coverage || 0);
-				const maint = ps.map((x) => 80 + Math.random() * 10);
-				const issues = ps.map((x) => (x.bugs || 0) + (x.smells || 0));
-				barChart(
-					"qualityByService",
-					labels,
-					[cov, maint, issues],
-					["#4cc3b3", "#6bd88b", "#ff6b6b"]
-				);
-				const bugsTrend = Array.from({ length: 12 }, (_, i) =>
-					Math.round(
-						ps.reduce((a, b) => a + (b.bugs || 0), 0) / ps.length +
-							Math.sin(i / 2) * 2 +
-							4
-					)
-				);
-				const smellsTrend = Array.from({ length: 12 }, (_, i) =>
-					Math.round(
-						ps.reduce((a, b) => a + (b.smells || 0), 0) / ps.length +
-							Math.cos(i / 3) * 3 +
-							20
-					)
-				);
-				lineChart(
-					"defectsTrend",
-					[bugsTrend, smellsTrend],
-					["#ff6b6b", "#ffcc66"],
-					Array.from({ length: 12 }, (_, i) => "M" + (i + 1))
-				);
-			}
+                        function renderOverview() {
+                                const filtered = getFilteredTasks();
+                                const tasks = filtered.length ? filtered : DATA.all_tasks;
+                                const uniquePeople = new Set(tasks.map((t) => t.assignee).filter(Boolean));
+                                const projectSet = new Set(tasks.map((t) => t.project).filter(Boolean));
+                                $("#kpiPeople").textContent = NUM(
+                                        uniquePeople.size || DATA.team.length || DATA.assignee_sum.length || 0
+                                );
+                                $("#kpiProjects").textContent = NUM(
+                                        projectSet.size || DATA.project_sum.length || DATA.projects.length
+                                );
+
+                                const IA = [],
+                                        REG = [],
+                                        DELTA = [],
+                                        labels = ["Actual"];
+                                const totals = tasks.reduce(
+                                        (a, t) => {
+                                                const ai = t.ai ?? heuristicPredict(t);
+                                                return { ia: a.ia + (ai || 0), reg: a.reg + (t.log || 0) };
+                                        },
+                                        { ia: 0, reg: 0 }
+                                );
+                                IA.push(+totals.ia.toFixed(1));
+                                REG.push(+totals.reg.toFixed(1));
+                                DELTA.push(+(totals.ia - totals.reg).toFixed(1));
+                                lineChart(
+                                        "lineEffort",
+                                        [IA, REG, DELTA],
+                                        ["#4cc3b3", "#6bd88b", "#ff6b6b"],
+                                        labels
+                                );
+
+                                const snapshot = computeProjectInsights();
+                                DATA.epic_stats = snapshot.epics;
+                                const psFiltered = DATA.project_sum.filter((x) =>
+                                        (x.project || "").toLowerCase().includes(TARGET_PROJECT_NAME)
+                                );
+                                const ps = psFiltered.length ? psFiltered : DATA.project_sum;
+                                if (ps.length) {
+                                        const labels2 = ps.map((x) => x.project || "");
+                                        const cov = ps.map((x) => x.coverage || 0);
+                                        const maint = ps.map((x) => {
+                                                const penalty = (x.bugs || 0) * 1.5 + (x.smells || 0) * 0.3;
+                                                return Math.max(45, Math.min(100, 92 - penalty));
+                                        });
+                                        const issues = ps.map((x) => (x.bugs || 0) + (x.smells || 0));
+                                        barChart(
+                                                "barQuality",
+                                                labels2,
+                                                [cov, maint, issues],
+                                                ["#4cc3b3", "#6bd88b", "#ff6b6b"]
+                                        );
+                                        const avgMaint = maint.reduce((a, b) => a + b, 0) / maint.length || 0;
+                                        const avgCov = cov.reduce((a, b) => a + b, 0) / Math.max(1, cov.length);
+                                        $("#kpiQuality").textContent = NUM(avgMaint, 1);
+                                        $("#kpiCov").textContent = (avgCov ? NUM(avgCov, 1) : "0.0") + "%";
+                                        $("#kpiBugs").textContent = NUM(ps.reduce((a, b) => a + (b.bugs || 0), 0));
+                                        $("#kpiSmells").textContent = NUM(ps.reduce((a, b) => a + (b.smells || 0), 0));
+                                }
+
+                                const profs = {};
+                                tasks.forEach((t) => {
+                                        const p = t.profile || "N/D";
+                                        profs[p] ||= { deltas: [], n: 0 };
+                                        const ai = t.ai ?? heuristicPredict(t);
+                                        const delta = Math.abs((ai || 0) - (t.log || 0));
+                                        profs[p].deltas.push(delta);
+                                        profs[p].n++;
+                                });
+                                const conf = Object.entries(profs).map(([p, v]) => ({
+                                        p,
+                                        conf: Math.max(
+                                                40,
+                                                Math.min(
+                                                        95,
+                                                        100 -
+                                                                (v.deltas.reduce((a, b) => a + b, 0) /
+                                                                        Math.max(1, v.n)) *
+                                                                        10
+                                                )
+                                        ),
+                                }));
+                                const confValues = conf.map((x) => Math.round(x.conf));
+                                donut(
+                                        "donutConfidence",
+                                        confValues,
+                                        ["#4cc3b3", "#ffcc66", "#6bd88b"],
+                                        "Confianza"
+                                );
+
+                                const assigneeAgg = new Map();
+                                DATA.assignee_sum.forEach((row) => {
+                                        const name = (row.assignee || "").trim();
+                                        assigneeAgg.set(name.toLowerCase() || "sin asignar", {
+                                                name: name || "Sin asignar",
+                                                hours: row.hours || 0,
+                                                issues: row.issues || 0,
+                                                sp: row.sp || 0,
+                                        });
+                                });
+                                const statsMap = new Map();
+                                const ensureStat = (name) => {
+                                        const trimmed = (name || "").trim() || "Sin asignar";
+                                        const key = trimmed.toLowerCase();
+                                        if (!statsMap.has(key)) {
+                                                statsMap.set(key, {
+                                                        key,
+                                                        name: trimmed,
+                                                        tasks: 0,
+                                                        deltaSum: 0,
+                                                        hours: 0,
+                                                        issues: 0,
+                                                        sp: 0,
+                                                });
+                                        }
+                                        return statsMap.get(key);
+                                };
+                                tasks.forEach((t) => {
+                                        const stat = ensureStat(t.assignee);
+                                        const ai = t.ai ?? heuristicPredict(t);
+                                        const base = t.log || ai || 0;
+                                        const deltaPct = base
+                                                ? (Math.abs((ai || 0) - (t.log || 0)) / Math.max(1, base)) * 100
+                                                : 0;
+                                        stat.deltaSum += deltaPct;
+                                        stat.tasks++;
+                                });
+                                assigneeAgg.forEach((row, key) => {
+                                        const stat = ensureStat(row.name);
+                                        stat.name = row.name;
+                                        stat.hours = row.hours;
+                                        stat.issues = row.issues;
+                                        stat.sp = row.sp;
+                                });
+                                DATA.team.forEach((person) => {
+                                        const stat = ensureStat(person.nombre_completo || person.email);
+                                        if (!stat.hours) stat.hours = stat.hours || 0;
+                                });
+                                const statsList = Array.from(statsMap.values()).map((s) => ({
+                                        ...s,
+                                        avgDelta: s.tasks ? s.deltaSum / s.tasks : 0,
+                                }));
+
+                                const topPerformers = statsList
+                                        .filter((s) => s.tasks > 0 && s.name.toLowerCase() !== "sin asignar")
+                                        .sort((a, b) => a.avgDelta - b.avgDelta || b.hours - a.hours)
+                                        .slice(0, 3);
+                                const topRisk = statsList
+                                        .filter((s) => s.tasks > 0 && s.name.toLowerCase() !== "sin asignar")
+                                        .sort((a, b) => b.avgDelta - a.avgDelta || b.hours - a.hours)
+                                        .slice(0, 3);
+                                const fillList = (id, items, emptyText) => {
+                                        const el = document.getElementById(id);
+                                        if (!el) return;
+                                        el.innerHTML = "";
+                                        if (!items.length) {
+                                                const li = document.createElement("li");
+                                                li.textContent = emptyText;
+                                                el.appendChild(li);
+                                                return;
+                                        }
+                                        items.forEach((item) => {
+                                                const li = document.createElement("li");
+                                                li.textContent = `${item.name} — Δ prom ${Math.round(item.avgDelta)}% · ${fmtH(
+                                                        item.hours
+                                                )}`;
+                                                li.title = `${item.tasks} tareas evaluadas`;
+                                                el.appendChild(li);
+                                        });
+                                };
+                                fillList("topPerformers", topPerformers, "Sin datos de desempeño");
+                                fillList("topRisk", topRisk, "Sin datos de riesgo");
+
+                                const withHours = statsList
+                                        .filter((s) => s.name.toLowerCase() !== "sin asignar" && s.hours > 0.1)
+                                        .sort((a, b) => b.hours - a.hours);
+                                const noHours = statsList
+                                        .filter((s) => s.name.toLowerCase() !== "sin asignar" && (s.hours || 0) <= 0.1)
+                                        .sort((a, b) => a.name.localeCompare(b.name));
+                                const formatList = (arr, withValue = false) => {
+                                        if (!arr.length) return "Nadie";
+                                        const slice = arr.slice(0, 5);
+                                        const txt = slice
+                                                .map((s) =>
+                                                        withValue
+                                                                ? `${s.name} (${Number(s.hours).toFixed(1)}h)`
+                                                                : s.name
+                                                )
+                                                .join(", ");
+                                        return arr.length > slice.length ? `${txt} +${arr.length - slice.length} más` : txt;
+                                };
+                                $("#hoursSummary").textContent =
+                                        "Quienes registraron horas: " +
+                                        formatList(withHours, true) +
+                                        ". Sin registro: " +
+                                        formatList(noHours, false) +
+                                        ".";
+
+                                const tableBody = $("#hoursTableBody");
+                                tableBody.innerHTML = "";
+                                statsList
+                                        .filter((s) => s.name)
+                                        .sort((a, b) => b.hours - a.hours || b.tasks - a.tasks)
+                                        .forEach((s) => {
+                                                const tr = document.createElement("tr");
+                                                if ((s.hours || 0) <= 0.1) tr.classList.add("muted");
+                                                tr.innerHTML = `<td>${
+                                                        s.name === "Sin asignar" ? "<em>Sin asignar</em>" : s.name
+                                                }</td><td>${fmtH(s.hours)}</td><td>${NUM(s.issues || s.tasks)}</td><td>${NUM(
+                                                        s.sp,
+                                                        1
+                                                )}</td><td>${s.tasks ? Math.round(s.avgDelta) + "%" : "—"}</td>`;
+                                                tr.title = `${s.tasks} tareas analizadas`;
+                                                tableBody.appendChild(tr);
+                                        });
+
+                                const headline = snapshot.totals.progress
+                                        ? `${snapshot.totals.progress}% avance`
+                                        : "Sin datos";
+                                $("#projectHeadline").textContent = headline;
+                                const ownerTxt = snapshot.project.owner ? `PM: ${snapshot.project.owner} · ` : "";
+                                const totalsTxt = snapshot.totals.tasks
+                                        ? `${ownerTxt}${snapshot.totals.tasks} tareas (${snapshot.totals.done} completadas) · ${fmtH(
+                                                  snapshot.totals.est
+                                          )} estimadas · ${fmtH(snapshot.totals.log)} registradas · ${NUM(
+                                                  snapshot.totals.sp,
+                                                  1
+                                          )} SP`
+                                        : "Sin tareas registradas para el proyecto.";
+                                const qualTxt = snapshot.totals.coverage != null
+                                        ? `<br>Cobertura ${NUM(snapshot.totals.coverage, 1)}% · Bugs ${NUM(
+                                                  snapshot.totals.bugs || 0
+                                          )} · Smells ${NUM(snapshot.totals.smells || 0)}`
+                                        : "";
+                                $("#projectTotals").innerHTML = totalsTxt + qualTxt;
+                                if (snapshot.epics.length) {
+                                        const epic = snapshot.epics[0];
+                                        $("#projectRisks").innerHTML = `<strong>${epic.epic}</strong><br>${riskBadge(
+                                                epic.risk.technical,
+                                                epic.descriptions.technical
+                                        )} ${riskBadge(epic.risk.financial, epic.descriptions.financial)} ${riskBadge(
+                                                epic.risk.operational,
+                                                epic.descriptions.operational
+                                        )}`;
+                                } else {
+                                        $("#projectRisks").textContent = "Sin épicos asociados al proyecto.";
+                                }
+                        }
+                        function renderProjects() {
+                                const grid = $("#projectsGrid");
+                                grid.innerHTML = "";
+                                const snapshot = computeProjectInsights();
+                                DATA.epic_stats = snapshot.epics;
+                                const project = snapshot.project;
+                                const progress = Math.max(0, Math.min(100, snapshot.totals.progress || 0));
+                                const hours = snapshot.totals.hours != null
+                                        ? snapshot.totals.hours
+                                        : snapshot.totals.log;
+                                const card = document.createElement("article");
+                                card.className = "card";
+                                card.title = "Desglose actualizado del proyecto Proyectos de SW";
+                                const topEpics = snapshot.epics.slice(0, 3);
+                                const safeText = (text) => (text || "").replace(/"/g, "'");
+                                const epicLines = topEpics
+                                        .map(
+                                                (epic) =>
+                                                        `<div class="small" title="${safeText(epic.descriptions.financial)}"><strong>${
+                                                                epic.epic
+                                                        }:</strong> ${riskBadge(
+                                                                epic.risk.technical,
+                                                                epic.descriptions.technical
+                                                        )} ${riskBadge(epic.risk.financial, epic.descriptions.financial)} ${riskBadge(
+                                                                epic.risk.operational,
+                                                                epic.descriptions.operational
+                                                        )}</div>`
+                                        )
+                                        .join("") || "<div class=\"small muted\">Sin épicos con datos.</div>";
+                                card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><div><span class="pill">${
+                                        project.key || "SW"
+                                }</span> <strong>${project.name || "Proyectos de SW"}</strong></div><div class="small muted">${
+                                        project.owner ? `PM: ${project.owner}` : ""
+                                }</div></div><div class="small muted" style="margin:6px 0">${
+                                        snapshot.totals.tasks
+                                                ? `${snapshot.totals.tasks} tareas · ${snapshot.totals.done} completadas`
+                                                : "Sin tareas registradas"
+                                }</div><div class="progress" title="Avance ${progress}%"><span style="width:${progress}%"></span></div><div class="small" style="margin-top:6px">${
+                                        fmtH(snapshot.totals.est)
+                                } estimadas · ${fmtH(hours)} registradas · ${NUM(snapshot.totals.sp, 1)} SP</div><div class="small muted" style="margin-top:6px">Cobertura ${
+                                        snapshot.totals.coverage != null
+                                                ? `${NUM(snapshot.totals.coverage, 1)}%`
+                                                : "—"
+                                } · Bugs ${NUM(snapshot.totals.bugs || 0)} · Smells ${NUM(snapshot.totals.smells || 0)}</div><div style="margin-top:10px">${
+                                        epicLines
+                                }</div>`;
+                                grid.appendChild(card);
+
+                                const riskTable = $("#epicRiskTableBody");
+                                if (riskTable) {
+                                        riskTable.innerHTML = "";
+                                        if (!snapshot.epics.length) {
+                                                const tr = document.createElement("tr");
+                                                tr.innerHTML =
+                                                        '<td colspan="7" class="small muted">Sin épicos con datos.</td>';
+                                                riskTable.appendChild(tr);
+                                        } else {
+                                                snapshot.epics.forEach((epic) => {
+                                                        const tr = document.createElement("tr");
+                                                        tr.innerHTML = `<td>${epic.epic}</td><td>${NUM(epic.tasks)}</td><td>${fmtH(
+                                                                epic.est
+                                                        )}</td><td>${fmtH(epic.log)}</td><td>${riskBadge(
+                                                                epic.risk.technical,
+                                                                epic.descriptions.technical
+                                                        )}</td><td>${riskBadge(
+                                                                epic.risk.financial,
+                                                                epic.descriptions.financial
+                                                        )}</td><td>${riskBadge(
+                                                                epic.risk.operational,
+                                                                epic.descriptions.operational
+                                                        )}</td>`;
+                                                        riskTable.appendChild(tr);
+                                                });
+                                        }
+                                }
+                        }
+                        function renderProjectsBubble() {
+                                const c = document.getElementById("projectsBubble");
+                                const ctx = c.getContext("2d");
+                                const w = (c.width = c.clientWidth * devicePixelRatio);
+                                const h = (c.height = 220 * devicePixelRatio);
+                                ctx.scale(devicePixelRatio, devicePixelRatio);
+                                ctx.clearRect(0, 0, w, h);
+                                const margin = { l: 34, r: 10, t: 10, b: 28 };
+                                const plotW = c.clientWidth - margin.l - margin.r;
+                                const plotH = 220 - margin.t - margin.b;
+                                const data = DATA.epic_stats && DATA.epic_stats.length
+                                        ? DATA.epic_stats
+                                        : computeProjectInsights().epics;
+                                if (!data.length) return;
+                                const maxRisk = Math.max(...data.map((e) => e.risk.combined), 1);
+                                const maxProg = 100;
+                                function x(v) {
+                                        return margin.l + (v / maxProg) * plotW;
+                                }
+                                function y(r) {
+                                        return margin.t + (1 - r / Math.max(1, maxRisk)) * plotH;
+                                }
+                                ctx.strokeStyle = "#223142";
+                                for (let i = 0; i <= 4; i++) {
+                                        const yy = margin.t + (plotH * i) / 4;
+                                        ctx.beginPath();
+                                        ctx.moveTo(margin.l, yy);
+                                        ctx.lineTo(c.clientWidth - margin.r, yy);
+                                        ctx.stroke();
+                                }
+                                data.forEach((epic) => {
+                                        const progress = epic.progress || 0;
+                                        const risk = epic.risk.combined;
+                                        const radius = Math.max(8, Math.min(24, Math.sqrt(epic.tasks || 1) * 3));
+                                        ctx.beginPath();
+                                        const cls = riskClass(risk);
+                                        const fill = cls === "red" ? "rgba(255,107,107,.25)" : cls === "amber" ? "rgba(255,204,102,.25)" : "rgba(107,216,139,.25)";
+                                        const stroke = cls === "red" ? "#ff6b6b" : cls === "amber" ? "#ffcc66" : "#6bd88b";
+                                        ctx.fillStyle = fill;
+                                        ctx.strokeStyle = stroke;
+                                        ctx.arc(x(progress), y(risk), radius, 0, Math.PI * 2);
+                                        ctx.fill();
+                                        ctx.stroke();
+                                        ctx.fillStyle = "#cde6e3";
+                                        ctx.font = "12px system-ui";
+                                        ctx.fillText(epic.epic.slice(0, 12), x(progress) - radius, y(risk) - radius - 2);
+                                });
+                                ctx.fillStyle = "#a9b3c2";
+                                ctx.font = "12px system-ui";
+                                ctx.fillText("Avance % →", c.clientWidth - 80, 210);
+                                ctx.save();
+                                ctx.translate(12, 140);
+                                ctx.rotate(-Math.PI / 2);
+                                ctx.fillText("Riesgo combinado ↑", 0, 0);
+                                ctx.restore();
+                        }
+                        function renderQuality() {
+                                const snapshot = computeProjectInsights();
+                                const psFiltered = DATA.project_sum.filter((x) =>
+                                        (x.project || "").toLowerCase().includes(TARGET_PROJECT_NAME)
+                                );
+                                const ps = snapshot.summary ? [snapshot.summary] : psFiltered;
+                                if (!ps.length) return;
+                                const labels = ps.map((x) => x.project || snapshot.project.name || "Proyectos de SW");
+                                const cov = ps.map((x) => x.coverage || 0);
+                                const maint = ps.map((x) => {
+                                        const penalty = (x.bugs || 0) * 1.5 + (x.smells || 0) * 0.3;
+                                        return Math.max(45, Math.min(100, 92 - penalty));
+                                });
+                                const issues = ps.map((x) => (x.bugs || 0) + (x.smells || 0));
+                                barChart(
+                                        "qualityByService",
+                                        labels,
+                                        [cov, maint, issues],
+                                        ["#4cc3b3", "#6bd88b", "#ff6b6b"]
+                                );
+                                const avgBugs = ps.reduce((a, b) => a + (b.bugs || 0), 0) / Math.max(1, ps.length);
+                                const avgSmells = ps.reduce((a, b) => a + (b.smells || 0), 0) / Math.max(1, ps.length);
+                                const bugsTrend = Array.from({ length: 12 }, (_, i) =>
+                                        Math.max(0, Math.round(avgBugs * (1 + 0.04 * (i - 6) / 6)))
+                                );
+                                const smellsTrend = Array.from({ length: 12 }, (_, i) =>
+                                        Math.max(0, Math.round(avgSmells * (1 - 0.03 * (i - 6) / 6)))
+                                );
+                                lineChart(
+                                        "defectsTrend",
+                                        [bugsTrend, smellsTrend],
+                                        ["#ff6b6b", "#ffcc66"],
+                                        Array.from({ length: 12 }, (_, i) => "M" + (i + 1))
+                                );
+                        }
 
 			/* ===== IA UI */
-			$("#btnPredict").addEventListener("click", async () => {
-				const state = $("#fltStatus").value || "";
-				const proj = $("#fltProject").value || "";
-				const who = $("#fltAssignee").value || "";
-				const subset = DATA.all_tasks
+                        $("#btnPredict").addEventListener("click", async () => {
+                                const state = $("#fltStatus").value || "";
+                                const proj = $("#fltProject").value || "";
+                                const who = $("#fltAssignee").value || "";
+                                const subset = DATA.all_tasks
 					.filter(
 						(t) =>
 							(!state || (t.status || "") === state) &&
@@ -1812,12 +2259,12 @@
 					});
 				}
 				renderTasks();
-				renderOverview();
-				renderKanban();
-				alert(
-					"Predicciones IA actualizadas " +
-						(resp ? `(${resp.source})` : "(heurística)")
-				);
+                                renderOverview();
+                                renderKanban();
+                                alert(
+                                        "Predicciones IA actualizadas " +
+                                                (resp ? `(${resp.source})` : "(heurística)")
+                                );
 			});
 			$("#btnIAAlerts").addEventListener("click", async () => {
 				const subset = DATA.all_tasks.slice(0, 8).map((t) => ({
@@ -1919,9 +2366,19 @@
 					// );
 				}
 			}
-			document
-				.getElementById("reloadData")
-				.addEventListener("click", loadAllData);
+                        document
+                                .getElementById("reloadData")
+                                .addEventListener("click", loadAllData);
+                        ["fltProject", "fltSprint", "fltStatus", "fltAssignee"].forEach((id) => {
+                                const el = document.getElementById(id);
+                                if (!el) return;
+                                el.addEventListener("change", () => {
+                                        renderTasks();
+                                        renderKanban();
+                                        renderOverview();
+                                        renderProjectsBubble();
+                                });
+                        });
 			document
 				.getElementById("btnRefresh")
 				.addEventListener("click", loadAllData);
